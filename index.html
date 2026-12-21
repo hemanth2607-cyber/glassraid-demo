@@ -132,7 +132,7 @@
           <div class="flex flex-col gap-gutter-sm">
             <div class="flex items-center justify-between gap-2">
               <h2 class="font-title text-title-md text-on-surface">Command guidebook</h2>
-              <span class="font-label text-label-sm text-outline">Target: <strong id="guide-target" class="text-primary">Linux · bash</strong></span>
+              <span class="font-label text-label-sm text-outline">Insert into: <strong id="guide-target" class="text-primary">Linux · bash</strong> (press Enter to run)</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
               <button type="button" data-linux="python3 glassraid.py pack sample plate" data-win="python glassraid.py pack sample plate" class="preset-btn flex items-start gap-gutter-sm p-2.5 rounded-sm bg-surface-container text-left border border-outline-variant hover:border-primary transition-colors">
@@ -1478,8 +1478,7 @@ def gr_exec(sid, os_mode, line):
           const cmd = s.os === "win" ? btn.getAttribute("data-win") : btn.getAttribute("data-linux");
           switchTab("tab-terminal");
           if (s.replMode) { s.replMode = false; s.replMore = false; s.ui.term.writeln(""); writePrompt(s); }
-          else if (s.lineBuf.length) { s.ui.term.writeln("^C"); s.lineBuf = ""; s.cursor = 0; writePrompt(s); }
-          executeLine(s, cmd, true);
+          setLine(s, cmd);
           s.ui.term.focus();
         });
       });
