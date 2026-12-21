@@ -10,7 +10,8 @@ https://hemanth2607-cyber.github.io/glassraid-demo/
 
 ## Features
 
-- **Real CLI prompt (`glassraid.main(argv)`):** run `pack`, `info`, `damage`, `unpack`, `repair`, and `demo` directly — with `ArrowUp`/`ArrowDown` history, `Tab` autocomplete, `&&` / `;` chaining, real exit codes, and real execution timings.
+- **Real `xterm.js` terminal (`xterm.js 5.5` + `FitAddon`):** full character-grid terminal emulator (same engine as VS Code) with blinking block cursor, ANSI colors, selection/copy/paste, `ArrowLeft`/`ArrowRight` inline editing, `Ctrl+C`/`Ctrl+L`/`Ctrl+U`/`Ctrl+W`/`Ctrl+A`/`Ctrl+E`, `ArrowUp`/`ArrowDown` history, `Tab` completion, `&&` / `;` chaining, and `python3` interactive REPL (`code.InteractiveConsole` with `glassraid` pre-imported).
+- **Direct cloud Linux VM option:** linked to [GitHub Codespaces](https://codespaces.new/hemanth2607-cyber/glassraid) for judges who want a full remote Linux shell with `git`, `bash`, `unittest`, and `sprint_count.py`.
 - **Command guidebook (left panel):** concise reference of every subcommand, key flags (`--percent 30.1` = 77 rows, `--percent 30.5` = 78 rows fail, `--contiguous`, `--seed 42`), and raw-byte container attack helpers (`corrupt truncate|flip|delbyte|flipcrop`).
 - **Workspace shell:** `ls`, `tree`, `cat`, `sha256sum`, `cmp`, `diff -r`, `cp`, `mv`, `rm -r`, `mkdir`, `upload`, `download`, `help`, `clear`.
 - **Plates & Files tab:** live pixelated preview of every `.png` in `~/workspace` (with an explicit broken-wrapper notice when raw PNG bytes are corrupted), plus a full file table with SHA-256 prefixes and one-click download.
