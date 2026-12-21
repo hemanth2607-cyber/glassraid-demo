@@ -245,34 +245,34 @@
       <!-- TAB 1: Dual xterm.js Terminals + Dedicated Output Section -->
       <div role="tabpanel" id="panel-terminal" aria-labelledby="tab-terminal" tabindex="0" class="flex-1 flex flex-col min-h-0 bg-dark-surface">
         <!-- Terminals Area (~62% height) -->
-        <div id="terms-grid" class="flex-[62] min-h-[340px] grid grid-rows-2 gap-0 overflow-hidden">
+        <div id="terms-grid" class="flex-[62] min-h-[340px] min-w-0 grid gap-0 overflow-hidden" style="grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);">
           <!-- Terminal 1: Linux bash -->
-          <div id="wrap-linux" class="flex flex-col min-h-0 border-b border-dark-outline">
-            <div class="px-3 py-1 bg-dark-container border-b border-dark-outline flex items-center justify-between gap-2 shrink-0 cursor-pointer" data-focus="0">
-              <div class="flex items-center gap-2">
-                <span id="dot-0" class="w-2 h-2 rounded-full bg-primary-dark"></span>
-                <span class="font-code text-code-sm text-dark-ink">Terminal 1 · Linux (bash)</span>
-                <span id="cwd-0" class="font-code text-code-sm text-dark-muted">~/workspace</span>
+          <div id="wrap-linux" class="flex flex-col min-h-0 min-w-0 overflow-hidden border-b border-dark-outline">
+            <div class="px-3 py-1 bg-dark-container border-b border-dark-outline flex items-center justify-between gap-2 shrink-0 cursor-pointer min-w-0" data-focus="0">
+              <div class="flex items-center gap-2 min-w-0 overflow-hidden">
+                <span id="dot-0" class="w-2 h-2 rounded-full bg-primary-dark shrink-0"></span>
+                <span class="font-code text-code-sm text-dark-ink whitespace-nowrap shrink-0">Terminal 1 · Linux (bash)</span>
+                <span id="cwd-0" class="font-code text-code-sm text-dark-muted truncate">~/workspace</span>
               </div>
-              <button type="button" id="clear-0" class="font-code text-code-sm text-dark-muted hover:text-dark-ink" title="Clear Linux terminal">clear</button>
+              <button type="button" id="clear-0" class="font-code text-code-sm text-dark-muted hover:text-dark-ink shrink-0 whitespace-nowrap px-1" title="Clear Linux terminal">clear</button>
             </div>
-            <div id="xterm-0" class="term-host flex-1 min-h-0 w-full cursor-text"></div>
+            <div id="xterm-0" class="term-host flex-1 min-h-0 min-w-0 w-full cursor-text overflow-hidden"></div>
           </div>
 
           <!-- Terminal 2: Windows PowerShell -->
-          <div id="wrap-win" class="flex flex-col min-h-0 border-b border-dark-outline">
-            <div class="px-3 py-1 bg-dark-container border-b border-dark-outline flex items-center justify-between gap-2 shrink-0 cursor-pointer" data-focus="1">
-              <div class="flex items-center gap-2">
-                <span id="dot-1" class="w-2 h-2 rounded-full bg-dark-outline"></span>
-                <span class="font-code text-code-sm text-tertiary">Terminal 2 · Windows (PowerShell syntax)</span>
-                <span id="cwd-1" class="font-code text-code-sm text-dark-muted">C:\Users\judge\glassraid</span>
+          <div id="wrap-win" class="flex flex-col min-h-0 min-w-0 overflow-hidden border-b border-dark-outline">
+            <div class="px-3 py-1 bg-dark-container border-b border-dark-outline flex items-center justify-between gap-2 shrink-0 cursor-pointer min-w-0" data-focus="1">
+              <div class="flex items-center gap-2 min-w-0 overflow-hidden">
+                <span id="dot-1" class="w-2 h-2 rounded-full bg-dark-outline shrink-0"></span>
+                <span class="font-code text-code-sm text-tertiary whitespace-nowrap shrink-0">Terminal 2 · Windows (PS)</span>
+                <span id="cwd-1" class="font-code text-code-sm text-dark-muted truncate">C:\Users\judge\glassraid</span>
               </div>
-              <div class="flex items-center gap-2">
-                <span class="font-code text-code-sm text-dark-muted hidden sm:inline">shared Pyodide FS</span>
-                <button type="button" id="clear-1" class="font-code text-code-sm text-dark-muted hover:text-dark-ink" title="Clear Windows terminal">cls</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="font-code text-code-sm text-dark-muted hidden xl:inline whitespace-nowrap">shared Pyodide FS</span>
+                <button type="button" id="clear-1" class="font-code text-code-sm text-dark-muted hover:text-dark-ink shrink-0 whitespace-nowrap px-1" title="Clear Windows terminal">cls</button>
               </div>
             </div>
-            <div id="xterm-1" class="term-host flex-1 min-h-0 w-full cursor-text"></div>
+            <div id="xterm-1" class="term-host flex-1 min-h-0 min-w-0 w-full cursor-text overflow-hidden"></div>
           </div>
         </div>
 
@@ -510,6 +510,8 @@
       function fitAll() {
         if (document.getElementById("panel-terminal").hidden) return;
         sessions.forEach(function (s) {
+          if (s.id === 0 && wrapLinux.hidden) return;
+          if (s.id === 1 && wrapWin.hidden) return;
           try { s.ui.fit.fit(); } catch (e) {}
         });
       }
@@ -652,18 +654,19 @@
           });
           if (mode === "split") {
             wrapLinux.hidden = false; wrapWin.hidden = false;
-            termsGrid.className = "flex-[62] min-h-[340px] grid grid-rows-2 gap-0 overflow-hidden";
+            termsGrid.style.gridTemplateRows = "minmax(0, 1fr) minmax(0, 1fr)";
           } else if (mode === "linux") {
             wrapLinux.hidden = false; wrapWin.hidden = true;
-            termsGrid.className = "flex-[62] min-h-[340px] grid grid-rows-1 gap-0 overflow-hidden";
+            termsGrid.style.gridTemplateRows = "minmax(0, 1fr)";
             focusSession(0);
           } else {
             wrapLinux.hidden = true; wrapWin.hidden = false;
-            termsGrid.className = "flex-[62] min-h-[340px] grid grid-rows-1 gap-0 overflow-hidden";
+            termsGrid.style.gridTemplateRows = "minmax(0, 1fr)";
             focusSession(1);
           }
           switchTab("tab-terminal");
-          setTimeout(fitAll, 15);
+          requestAnimationFrame(fitAll);
+          setTimeout(fitAll, 60);
         });
       });
 
@@ -1011,10 +1014,10 @@
       });
 
       document.getElementById("clear-0").addEventListener("click", function (e) {
-        e.stopPropagation(); sessions[0].ui.term.clear(); sessions[0].lineBuf = ""; sessions[0].cursor = 0; if (ready) writePrompt(sessions[0]);
+        e.stopPropagation(); sessions[0].ui.term.clear(); sessions[0].lineBuf = ""; sessions[0].cursor = 0; if (ready) writePrompt(sessions[0]); focusSession(0);
       });
       document.getElementById("clear-1").addEventListener("click", function (e) {
-        e.stopPropagation(); sessions[1].ui.term.clear(); sessions[1].lineBuf = ""; sessions[1].cursor = 0; if (ready) writePrompt(sessions[1]);
+        e.stopPropagation(); sessions[1].ui.term.clear(); sessions[1].lineBuf = ""; sessions[1].cursor = 0; if (ready) writePrompt(sessions[1]); focusSession(1);
       });
 
       async function handleUploadFiles(fileList) {
