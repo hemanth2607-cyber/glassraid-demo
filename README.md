@@ -10,7 +10,10 @@ https://hemanth2607-cyber.github.io/glassraid-demo/
 
 ## Features
 
-- **Real `xterm.js` terminal (`xterm.js 5.5` + `FitAddon`):** full character-grid terminal emulator (same engine as VS Code) with blinking block cursor, ANSI colors, selection/copy/paste, `ArrowLeft`/`ArrowRight` inline editing, `Ctrl+C`/`Ctrl+L`/`Ctrl+U`/`Ctrl+W`/`Ctrl+A`/`Ctrl+E`, `ArrowUp`/`ArrowDown` history, `Tab` completion, `&&` / `;` chaining, and `python3` interactive REPL (`code.InteractiveConsole` with `glassraid` pre-imported).
+- **Dual `xterm.js 5.5` terminals + live Output panel:**
+  - **Terminal 1 · Linux (`bash`)** (`judge@glassraid:~/workspace$`) and **Terminal 2 · Windows (`PowerShell` syntax)** (`PS C:\Users\judge\glassraid>`), switchable between `Both`, `Linux`, and `Windows` layouts. Both share one Pyodide virtual filesystem so you can pack on Linux and damage/unpack/verify on Windows. (Native cross-platform test suites verified `85/85 OK` on both Windows 11 and Linux WSL Ubuntu.)
+  - Dedicated **Output** section below the terminals showing the latest command, shell, `EXIT` badge, elapsed ms, full stdout/stderr, copy button, and live pixelated PNG thumbnails (`plate.png`, `broken.png`, `health.png`).
+  - Supports blinking block cursor, ANSI colors, readline editing (`Ctrl+C`/`Ctrl+L`/`Ctrl+U`/`Ctrl+W`/`Ctrl+A`/`Ctrl+E`), `ArrowUp`/`ArrowDown` history, `Tab` completion, `&&`/`;` chaining, `python3` / `python` interactive REPL, and Windows aliases (`dir`, `type`, `Get-FileHash`, `fc`, `copy`, `move`, `del`, `md`, `cls`, `py`).
 - **Direct cloud Linux VM option:** linked to [GitHub Codespaces](https://codespaces.new/hemanth2607-cyber/glassraid) for judges who want a full remote Linux shell with `git`, `bash`, `unittest`, and `sprint_count.py`.
 - **Command guidebook (left panel):** concise reference of every subcommand, key flags (`--percent 30.1` = 77 rows, `--percent 30.5` = 78 rows fail, `--contiguous`, `--seed 42`), and raw-byte container attack helpers (`corrupt truncate|flip|delbyte|flipcrop`).
 - **Workspace shell:** `ls`, `tree`, `cat`, `sha256sum`, `cmp`, `diff -r`, `cp`, `mv`, `rm -r`, `mkdir`, `upload`, `download`, `help`, `clear`.
