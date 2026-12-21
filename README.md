@@ -1,18 +1,19 @@
-# GlassRAID Live Browser Demo
+# GlassRAID — Interactive CLI & Plate Inspector
 
-Interactive GitHub Pages demo for [**GlassRAID**](https://github.com/hemanth2607-cyber/glassraid) (Code Olympics Winter 2026 · Sprint lane).
+Production-grade browser build of [**GlassRAID**](https://github.com/hemanth2607-cyber/glassraid) (Code Olympics Winter 2026 · Sprint lane), styled with a Swiss split warm-paper + dark-terminal workspace.
 
-Runs the **exact unmodified [`glassraid.py`](glassraid.py)** (copied verbatim from commit `12116208c06dc2b4e37eebc8bf2cba7482f3eec4`, SHA-256 `20aa266622e431f978c15e4f4181c2c4f92c2fe7036d0440e051434bea5f842c0`) inside your browser via **Pyodide** (WebAssembly). Hosted in its own repository so the main Sprint submission repo remains pure (`300/300` counted lines, stdlib only).
+Runs the **exact unmodified [`glassraid.py`](glassraid.py)** (commit `12116208c06dc2b4e37eebc8bf2cba7482f3eec4`, SHA-256 `20aa266622e431f978c15e4f4181c2c4f92c2fe7036d0440e051434bea5f842c0`) inside your browser via **Pyodide** (WebAssembly). Hosted separately so the main Sprint repo stays pure (`300/300` counted lines, stdlib only).
 
 ## Live URL
 
 https://hemanth2607-cyber.github.io/glassraid-demo/
 
-## What you can try
+## Features
 
-- Pack the built-in sample folder, drag & drop your own files, or open an existing GlassRAID `.png` cartridge.
-- Attack the cartridge with one click: 20% scattered wipe, 20% contiguous wipe, 77-row max wipe (`30.2%`), 78-row over-limit wipe (clean failure), 25% truncation, 20 random `IDAT` bit flips, 1-byte mid-stream deletion, or vertical flip + 50-row crop.
-- Inspect the live PNG comparison, `64×255` heat-strip (`white` = data OK, `gray` = parity OK, `black` = lost), and ASCII health bar.
-- Unpack & verify SHA-256 (download recovered files individually), repair in place (check byte-identical restoration), or run the full 6-mode `demo`.
+- **Real CLI prompt (`glassraid.main(argv)`):** run `pack`, `info`, `damage`, `unpack`, `repair`, and `demo` directly — with `ArrowUp`/`ArrowDown` history, `Tab` autocomplete, `&&` / `;` chaining, real exit codes, and real execution timings.
+- **Command guidebook (left panel):** concise reference of every subcommand, key flags (`--percent 30.1` = 77 rows, `--percent 30.5` = 78 rows fail, `--contiguous`, `--seed 42`), and raw-byte container attack helpers (`corrupt truncate|flip|delbyte|flipcrop`).
+- **Workspace shell:** `ls`, `tree`, `cat`, `sha256sum`, `cmp`, `diff -r`, `cp`, `mv`, `rm -r`, `mkdir`, `upload`, `download`, `help`, `clear`.
+- **Plates & Files tab:** live pixelated preview of every `.png` in `~/workspace` (with an explicit broken-wrapper notice when raw PNG bytes are corrupted), plus a full file table with SHA-256 prefixes and one-click download.
+- **`glassraid.py` tab:** inspect or download the exact verbatim source file powering the sandbox.
 
-Nothing is uploaded to any server — everything runs locally inside your browser.
+Everything runs locally in your browser — nothing is uploaded to any server.

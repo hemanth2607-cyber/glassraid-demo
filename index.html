@@ -3,1058 +3,1117 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GlassRAID — Live Browser Demo (Pyodide)</title>
+  <title>GlassRAID — Interactive CLI &amp; Plate Inspector</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    globalThis.tailwind = globalThis.tailwind || {};
+    globalThis.tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary': '#B45309',
+            'on-primary': '#FFFFFF',
+            'surface': '#F7F5F0',
+            'surface-container': '#EDE9E0',
+            'surface-container-high': '#E2DDD1',
+            'on-surface': '#181715',
+            'on-surface-variant': '#57534E',
+            'outline': '#6B665F',
+            'outline-variant': '#D6D0C4',
+            'dark-surface': '#111214',
+            'dark-container': '#1A1C20',
+            'dark-container-high': '#24272C',
+            'dark-ink': '#ECEAE4',
+            'dark-muted': '#A6A29A',
+            'dark-outline': '#2E3238',
+            'primary-dark': '#34D399',
+            'on-primary-dark': '#042419',
+            'secondary': '#FBBF24',
+            'on-secondary': '#291B00',
+            'tertiary': '#60A5FA',
+            'success': '#34D399',
+            'on-success': '#042419',
+            'error': '#F87171',
+            'on-error': '#380808',
+          },
+          borderRadius: { 'sm': '4px', 'DEFAULT': '6px', 'md': '6px', 'lg': '8px', 'full': '9999px' },
+          spacing: { 'gutter-xs': '4px', 'gutter-sm': '8px', 'gutter-md': '12px', 'gutter-lg': '16px', 'gutter-xl': '24px', 'section': '28px', 'page-margin': '28px' },
+          fontFamily: {
+            'headline': ['"Fraunces"', 'Georgia', 'serif'],
+            'title': ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            'body': ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            'label': ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            'code': ['"JetBrains Mono"', 'ui-monospace', 'Consolas', 'monospace'],
+          },
+          fontSize: {
+            'display-lg': ['38px', { lineHeight: '42px', letterSpacing: '-0.8px', fontWeight: '600' }],
+            'display-lg-mobile': ['28px', { lineHeight: '32px', fontWeight: '600' }],
+            'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+            'headline-md': ['22px', { lineHeight: '28px', fontWeight: '600' }],
+            'title-md': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+            'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+            'body-sm': ['12.5px', { lineHeight: '18px', fontWeight: '400' }],
+            'label-lg': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.3px', fontWeight: '500' }],
+            'code-md': ['13px', { lineHeight: '20px', fontWeight: '400' }],
+            'code-sm': ['12px', { lineHeight: '18px', fontWeight: '400' }],
+          },
+        }
+      }
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>
-    :root {
-      --bg: #080b10;
-      --panel: #0f141d;
-      --panel-2: #0a0e15;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --dim: #64748b;
-      --green: #22c55e;
-      --green-soft: rgba(34, 197, 94, 0.12);
-      --green-border: rgba(34, 197, 94, 0.42);
-      --cyan: #38bdf8;
-      --cyan-soft: rgba(56, 189, 248, 0.12);
-      --cyan-border: rgba(56, 189, 248, 0.4);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.12);
-      --amber-border: rgba(245, 158, 11, 0.4);
-      --red: #ef4444;
-      --red-soft: rgba(239, 68, 68, 0.12);
-      --red-border: rgba(239, 68, 68, 0.42);
-      --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: var(--sans);
-      color: var(--text);
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
-        radial-gradient(circle at 18% 0%, rgba(56, 189, 248, 0.1), transparent 45%),
-        radial-gradient(circle at 86% 100%, rgba(34, 197, 94, 0.08), transparent 45%);
-      background-size: 40px 40px, 40px 40px, 100% 100%, 100% 100%;
-      min-height: 100vh;
-    }
-
-    .wrap {
-      max-width: 1180px;
-      margin: 0 auto;
-      padding: 28px 20px 64px;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 16px;
-      padding-bottom: 20px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 6px;
-    }
-
-    .dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      background: var(--green);
-      box-shadow: 0 0 12px rgba(34, 197, 94, 0.65);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 32px;
-      letter-spacing: -0.03em;
-      font-weight: 800;
-    }
-
-    h1 span { color: var(--green); }
-
-    .subtitle {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14.5px;
-      max-width: 680px;
-      line-height: 1.5;
-    }
-
-    .badges {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .badge {
-      font-family: var(--mono);
-      font-size: 11.5px;
-      padding: 5px 10px;
-      border-radius: 6px;
-      border: 1px solid var(--border-strong);
-      color: var(--muted);
-      background: rgba(15, 20, 29, 0.8);
-      text-decoration: none;
-      white-space: nowrap;
-    }
-
-    .badge.ok { color: var(--green); border-color: var(--green-border); background: var(--green-soft); }
-    .badge.cyan { color: var(--cyan); border-color: var(--cyan-border); background: var(--cyan-soft); }
-    .badge.amber { color: var(--amber); border-color: var(--amber-border); background: var(--amber-soft); }
-    .badge.err { color: var(--red); border-color: var(--red-border); background: var(--red-soft); }
-
-    .status-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--cyan-border);
-      background: var(--cyan-soft);
-      font-family: var(--mono);
-      font-size: 13px;
-      margin-bottom: 20px;
-    }
-
-    .status-banner.ready {
-      border-color: var(--green-border);
-      background: var(--green-soft);
-      color: #dcfce7;
-    }
-
-    .status-banner.error {
-      border-color: var(--red-border);
-      background: var(--red-soft);
-      color: #fee2e2;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-    }
-
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px 20px;
-      margin-bottom: 18px;
-    }
-
-    .panel-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .panel-title {
-      font-family: var(--mono);
-      font-size: 12.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--cyan);
-      font-weight: 700;
-    }
-
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    button, .file-btn {
-      font-family: var(--mono);
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 8px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: #141b27;
-      color: var(--text);
-      cursor: pointer;
-      transition: transform 0.06s ease, border-color 0.12s ease, background 0.12s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    button:hover:not(:disabled), .file-btn:hover {
-      border-color: var(--cyan);
-      background: #192334;
-    }
-
-    button:active:not(:disabled) { transform: translateY(1px); }
-
-    button:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    button.primary {
-      background: rgba(34, 197, 94, 0.16);
-      border-color: var(--green-border);
-      color: #86efac;
-    }
-
-    button.primary:hover:not(:disabled) { background: rgba(34, 197, 94, 0.25); }
-
-    button.warn {
-      background: rgba(245, 158, 11, 0.12);
-      border-color: var(--amber-border);
-      color: #fcd34d;
-    }
-
-    button.danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: var(--red-border);
-      color: #fca5a5;
-    }
-
-    button.cyan {
-      background: rgba(56, 189, 248, 0.14);
-      border-color: var(--cyan-border);
-      color: #7dd3fc;
-    }
-
-    input[type="file"] { display: none; }
-
-    .dropzone {
-      margin-top: 12px;
-      padding: 14px 16px;
-      border: 1px dashed var(--border-strong);
-      border-radius: 10px;
-      background: var(--panel-2);
-      color: var(--muted);
-      font-size: 13px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .dropzone.drag {
-      border-color: var(--cyan);
-      background: var(--cyan-soft);
-      color: var(--text);
-    }
-
-    .plates {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 128px;
-      gap: 16px;
-      align-items: stretch;
-    }
-
-    .plate-card {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      min-width: 0;
-    }
-
-    .plate-label {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-family: var(--mono);
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-
-    .img-box {
-      position: relative;
-      background: #05070a;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      min-height: 190px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    .img-box img {
-      width: 100%;
-      height: auto;
-      max-height: 260px;
-      object-fit: contain;
-      image-rendering: pixelated;
-      display: block;
-    }
-
-    .img-box.heat img {
-      width: 64px;
-      height: 210px;
-      object-fit: fill;
-    }
-
-    .broken-overlay {
-      position: absolute;
-      inset: 0;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 6px;
-      background: rgba(10, 13, 19, 0.96);
-      font-family: var(--mono);
-      font-size: 12px;
-      color: #fcd34d;
-      line-height: 1.5;
-    }
-
-    .legend {
-      font-family: var(--mono);
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-
-    .sw {
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      margin-right: 5px;
-      vertical-align: middle;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-
-    .term {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: #06090e;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      word-break: break-all;
-      color: #cbd5e1;
-      overflow-x: auto;
-    }
-
-    .term.ok { border-color: var(--green-border); color: #bbf7d0; }
-    .term.err { border-color: var(--red-border); color: #fecaca; }
-
-    .files-list {
-      margin-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .file-row {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 12.5px;
-    }
-
-    .file-meta { color: var(--muted); font-size: 11.5px; }
-
-    .note {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-top: 8px;
-    }
-
-    footer {
-      margin-top: 28px;
-      padding-top: 18px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 12.5px;
-      line-height: 1.65;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    footer a { color: var(--cyan); text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
-
-    @media (max-width: 900px) {
-      .plates { grid-template-columns: 1fr; }
-      .grid-2 { grid-template-columns: 1fr; }
-      .img-box.heat img { height: 140px; }
-    }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; overflow: hidden; white-space: nowrap; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .pixelated { image-rendering: pixelated; }
+    #terminal-output::-webkit-scrollbar, #source-wrap::-webkit-scrollbar, #plates-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    #terminal-output::-webkit-scrollbar-thumb, #source-wrap::-webkit-scrollbar-thumb, #plates-scroll::-webkit-scrollbar-thumb { background: #2E3238; border-radius: 4px; }
+    #terminal-output::-webkit-scrollbar-track, #source-wrap::-webkit-scrollbar-track, #plates-scroll::-webkit-scrollbar-track { background: #111214; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <header>
-      <div>
-        <div class="brand">
-          <div class="dot"></div>
-          <h1>Glass<span>RAID</span> Live Demo</h1>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+
+    <!-- LEFT 50%: Warm Paper Editorial & Command Guidebook -->
+    <div class="bg-surface text-on-surface flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-outline-variant lg:h-screen lg:sticky lg:top-0 lg:overflow-y-auto">
+      <header class="px-page-margin py-gutter-lg border-b border-outline-variant flex items-center justify-between gap-gutter-md flex-wrap">
+        <div class="flex items-center gap-gutter-md flex-wrap">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">terminal</span>
+            <span class="font-headline text-headline-md text-on-surface">glassraid</span>
+          </div>
+          <span class="px-gutter-sm py-0.5 rounded-full bg-surface-container-high text-on-surface font-code text-code-sm tabular-nums" title="Counted lines by sprint_count.py">300/300 lines</span>
+          <div class="flex items-center gap-gutter-xs pl-gutter-sm border-l border-outline-variant">
+            <span id="status-dot" role="status" aria-label="Runtime status" class="inline-block w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
+            <span id="status-label" class="font-label text-label-sm text-on-surface-variant">Loading Pyodide…</span>
+          </div>
         </div>
-        <p class="subtitle">
-          Runs the exact unmodified <code>glassraid.py</code> (300 counted lines, stdlib only) inside your browser via Pyodide WebAssembly. Nothing is uploaded to any server.
-        </p>
-      </div>
-      <div class="badges">
-        <span class="badge cyan">RS(178, 77) · GF(2^8)</span>
-        <span class="badge">300 / 300 lines</span>
-        <a class="badge" href="https://github.com/hemanth2607-cyber/glassraid" target="_blank" rel="noopener">Source Repo ↗</a>
-      </div>
-    </header>
-
-    <div id="statusBanner" class="status-banner">
-      <span id="statusText">Loading Pyodide WebAssembly runtime &amp; verbatim glassraid.py… (first load ~3–6s)</span>
-      <span id="statusMeta" class="badge">INITIALIZING</span>
-    </div>
-
-    <!-- Step 1: Pack or Upload -->
-    <section class="panel">
-      <div class="panel-head">
-        <span class="panel-title">1. Source Folder → GRD1 Cartridge</span>
-        <div class="btn-row">
-          <button id="btnSample" class="cyan" disabled>Load Sample Folder</button>
-          <label class="file-btn" title="Select local files to pack into a PNG cartridge">
-            Choose Files to Pack
-            <input id="fileInput" type="file" multiple />
+        <div class="flex items-center gap-gutter-sm">
+          <label class="px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-high cursor-pointer" title="Upload local files into /workspace/uploads">
+            <span class="material-symbols-outlined text-[15px] mr-1" aria-hidden="true">upload_file</span>Upload
+            <input id="upload-input" type="file" multiple hidden />
           </label>
-          <label class="file-btn" title="Load an existing GlassRAID PNG cartridge">
-            Open Existing .png
-            <input id="pngInput" type="file" accept="image/png,.png" />
-          </label>
-          <button id="btnDemo" disabled>Run 6-Mode Demo</button>
+          <button id="reset-demo-btn" type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface border border-outline-variant font-label text-label-lg hover:bg-surface-container-high">
+            Reset workspace
+          </button>
         </div>
-      </div>
+      </header>
 
-      <div id="dropzone" class="dropzone">
-        <span>Drag &amp; drop local files here to pack your own cartridge (recommended &le; 1 MB for snappy browser speed; cap 8 MB packed).</span>
-        <span id="packSummary" class="file-meta">Waiting for runtime…</span>
-      </div>
-
-      <div id="demoLog" class="term" style="display:none;"></div>
-    </section>
-
-    <!-- Step 2: Attack / Damage -->
-    <section class="panel">
-      <div class="panel-head">
-        <span class="panel-title">2. Damage &amp; Attack the PNG Cartridge</span>
-        <div class="btn-row">
-          <button data-dmg="reset" disabled>Reset Intact</button>
-          <button data-dmg="scattered20" class="warn" disabled>Wipe 20% Scattered (51)</button>
-          <button data-dmg="contiguous20" class="warn" disabled>Wipe 20% Contiguous (51)</button>
-          <button data-dmg="max77" class="warn" disabled>Wipe 77 Rows (Max 30.2%)</button>
-          <button data-dmg="over78" class="danger" disabled>Wipe 78 Rows (Fails Cleanly)</button>
-          <button data-dmg="trunc25" class="warn" disabled>Truncate 25%</button>
-          <button data-dmg="flips20" class="warn" disabled>20 Byte Flips</button>
-          <button data-dmg="del1" class="warn" disabled>1-Byte Delete</button>
-          <button data-dmg="flipcrop50" class="warn" disabled>Flip + Crop 50</button>
-        </div>
-      </div>
-      <div class="note" id="attackNote">
-        Apply any corruption above. Pixel wipes re-encode a valid PNG; raw byte attacks (truncation, flips, 1-byte delete) break the PNG container itself so the browser viewer fails, while GlassRAID's <code>O(N)</code> <code>GRD1</code> row carver still recovers intact scanlines.
-      </div>
-    </section>
-
-    <!-- Step 3: Visual Plate Comparison & Heat-Strip -->
-    <section class="panel">
-      <div class="panel-head">
-        <span class="panel-title">3. Live Plate Comparison &amp; Visual Health Map</span>
-        <div class="btn-row">
-          <button id="btnDlOrig" disabled>Download intact.png</button>
-          <button id="btnDlCur" disabled>Download current.png</button>
-          <button id="btnDlMap" disabled>Download health_map.png</button>
-        </div>
-      </div>
-
-      <div class="plates">
-        <div class="plate-card">
-          <div class="plate-label">
-            <span>INTACT CARTRIDGE</span>
-            <span id="origMeta">—</span>
+      <div class="p-page-margin flex-1 flex flex-col justify-between gap-section">
+        <!-- Hero & Install -->
+        <section class="flex flex-col gap-gutter-md">
+          <h1 class="font-headline text-display-lg-mobile lg:text-display-lg text-on-surface text-balance">
+            Self-healing archives stored in a single PNG.
+          </h1>
+          <p class="font-body text-body-md text-on-surface-variant text-pretty max-w-xl">
+            Real browser execution of the unmodified <span class="font-code text-code-sm text-primary">glassraid.py</span> CLI via Pyodide WebAssembly.
+            Pack a folder, damage rows or raw bytes, verify SHA-256, and rebuild in place &mdash; nothing leaves your machine.
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <div class="inline-flex items-center gap-gutter-sm pl-gutter-md pr-gutter-xs py-gutter-xs rounded-sm bg-surface-container border border-outline-variant max-w-full">
+              <span id="clone-cmd" class="font-code text-code-sm text-on-surface select-all truncate">git clone https://github.com/hemanth2607-cyber/glassraid.git</span>
+              <button id="copy-install-btn" type="button" aria-label="Copy git clone command" class="inline-flex items-center justify-center w-7 h-7 rounded-sm bg-surface text-on-surface-variant border border-outline-variant hover:text-on-surface shrink-0">
+                <span id="copy-install-icon" class="material-symbols-outlined text-[15px]" aria-hidden="true">content_copy</span>
+              </button>
+            </div>
+            <a href="https://github.com/hemanth2607-cyber/glassraid" target="_blank" rel="noopener" class="px-gutter-md py-1.5 rounded-sm bg-surface-container text-on-surface border border-outline-variant font-label text-label-sm hover:border-primary">
+              GitHub · <span class="font-code">1211620</span> ↗
+            </a>
           </div>
-          <div class="img-box">
-            <img id="imgOrig" alt="Intact GlassRAID PNG cartridge" />
-          </div>
-          <div class="legend">Thin dark streak near row 177's right edge (if visible) is normal zero-padding on the last data row, not damage.</div>
-        </div>
+        </section>
 
-        <div class="plate-card">
-          <div class="plate-label">
-            <span id="curTitle">CURRENT CARTRIDGE</span>
-            <span id="curMeta">—</span>
-          </div>
-          <div class="img-box">
-            <img id="imgCur" alt="Current GlassRAID PNG cartridge" />
-            <div id="brokenOverlay" class="broken-overlay" style="display:none;">
-              <strong>Browser &lt;img&gt; cannot decode this broken PNG wrapper.</strong>
-              <span id="brokenReason">Container bytes were mutated (truncation / flip / deletion).</span>
-              <span style="color:#86efac;">GlassRAID's O(N) GRD1 carver scans raw bytes and recovers surviving rows.</span>
+        <!-- Command Guidebook -->
+        <section class="flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">Command guidebook</h2>
+              <span class="font-label text-label-sm text-outline">Click to load &amp; run in terminal</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+              <button type="button" data-cmd="glassraid pack sample plate" class="preset-btn flex items-start gap-gutter-sm p-gutter-md rounded-sm bg-surface-container text-left border border-outline-variant hover:border-primary transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-primary mt-0.5 shrink-0" aria-hidden="true">inventory_2</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-code text-code-sm text-on-surface break-all">pack sample plate</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Encode <code>sample/</code> into 255-row <code>plate.png</code> (178 data + 77 parity).</span>
+                </div>
+              </button>
+              <button type="button" data-cmd="glassraid info plate.png health.png" class="preset-btn flex items-start gap-gutter-sm p-gutter-md rounded-sm bg-surface-container text-left border border-outline-variant hover:border-primary transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-primary mt-0.5 shrink-0" aria-hidden="true">analytics</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-code text-code-sm text-on-surface break-all">info plate.png health.png</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Print ASCII health bar and write <code>64x255</code> heat-strip PNG (never overwrites).</span>
+                </div>
+              </button>
+              <button type="button" data-cmd="glassraid damage plate.png broken.png --percent 20 --contiguous --seed 42" class="preset-btn flex items-start gap-gutter-sm p-gutter-md rounded-sm bg-surface-container text-left border border-outline-variant hover:border-primary transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-primary mt-0.5 shrink-0" aria-hidden="true">broken_image</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-code text-code-sm text-on-surface break-all">damage … --percent 20</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Blank 51 pixel rows (scattered or contiguous) and re-encode the PNG.</span>
+                </div>
+              </button>
+              <button type="button" data-cmd="glassraid unpack broken.png recovered" class="preset-btn flex items-start gap-gutter-sm p-gutter-md rounded-sm bg-surface-container text-left border border-outline-variant hover:border-primary transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-primary mt-0.5 shrink-0" aria-hidden="true">unarchive</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-code text-code-sm text-on-surface break-all">unpack broken.png recovered</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">RS-recover, check SHA-256 in memory, and extract to an empty dir.</span>
+                </div>
+              </button>
+              <button type="button" data-cmd="glassraid repair broken.png broken.png" class="preset-btn flex items-start gap-gutter-sm p-gutter-md rounded-sm bg-surface-container text-left border border-outline-variant hover:border-primary transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-primary mt-0.5 shrink-0" aria-hidden="true">build</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-code text-code-sm text-on-surface break-all">repair broken.png broken.png</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Atomically rebuild all 255 rows in place (full 77-row redundancy restored).</span>
+                </div>
+              </button>
+              <button type="button" data-cmd="glassraid demo" class="preset-btn flex items-start gap-gutter-sm p-gutter-md rounded-sm bg-surface-container text-left border border-outline-variant hover:border-primary transition-colors">
+                <span class="material-symbols-outlined text-[16px] text-primary mt-0.5 shrink-0" aria-hidden="true">verified</span>
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <span class="font-code text-code-sm text-on-surface break-all">demo</span>
+                  <span class="font-body text-body-sm text-on-surface-variant">Prove all 6 attacks live: scattered, contiguous, truncate, flips, delete, flip+crop.</span>
+                </div>
+              </button>
             </div>
           </div>
-          <div class="legend" id="curDesc">Intact — 255 / 255 rows healthy.</div>
+
+          <!-- Flags & Container Attacks -->
+          <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-outline-variant">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md text-on-surface">Append flags &amp; raw-byte attacks</h2>
+              <span class="font-label text-label-sm text-outline">Test the 77-row limit</span>
+            </div>
+            <div class="flex flex-wrap gap-gutter-sm">
+              <button type="button" data-flag="--percent 30.1" class="flag-chip px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface border border-outline-variant font-code text-code-sm hover:border-primary">--percent 30.1 (77)</button>
+              <button type="button" data-flag="--percent 30.5" class="flag-chip px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface border border-outline-variant font-code text-code-sm hover:border-primary">--percent 30.5 (78 fail)</button>
+              <button type="button" data-flag="--contiguous" class="flag-chip px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface border border-outline-variant font-code text-code-sm hover:border-primary">--contiguous</button>
+              <button type="button" data-flag="--seed 42" class="flag-chip px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface border border-outline-variant font-code text-code-sm hover:border-primary">--seed 42</button>
+              <button type="button" data-cmd="corrupt truncate plate.png broken.png 25 && glassraid unpack broken.png rec_trunc" class="preset-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-primary border border-outline-variant font-code text-code-sm hover:border-primary">truncate 25%</button>
+              <button type="button" data-cmd="corrupt flip plate.png broken.png 20 && glassraid unpack broken.png rec_flip" class="preset-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-primary border border-outline-variant font-code text-code-sm hover:border-primary">20 IDAT bit flips</button>
+              <button type="button" data-cmd="corrupt delbyte plate.png broken.png && glassraid unpack broken.png rec_del" class="preset-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-primary border border-outline-variant font-code text-code-sm hover:border-primary">1-byte delete</button>
+              <button type="button" data-cmd="corrupt flipcrop plate.png broken.png 50 && glassraid unpack broken.png rec_crop" class="preset-btn px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-primary border border-outline-variant font-code text-code-sm hover:border-primary">flip+crop 50</button>
+            </div>
+          </div>
+
+          <!-- Shell Reference Card -->
+          <div class="p-gutter-md rounded-sm bg-surface-container border border-outline-variant flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-on-surface">Workspace shell helpers</span>
+              <span class="font-code text-code-sm text-outline">chains: &amp;&amp;  ;</span>
+            </div>
+            <div class="font-code text-code-sm text-on-surface-variant leading-relaxed">
+              <span class="text-on-surface">ls</span>, <span class="text-on-surface">tree</span>, <span class="text-on-surface">cat</span>, <span class="text-on-surface">sha256sum</span>, <span class="text-on-surface">cmp</span>, <span class="text-on-surface">diff -r</span>, <span class="text-on-surface">cp</span>, <span class="text-on-surface">mv</span>, <span class="text-on-surface">rm -r</span>, <span class="text-on-surface">mkdir</span>, <span class="text-on-surface">upload</span>, <span class="text-on-surface">download</span>, <span class="text-on-surface">help</span>, <span class="text-on-surface">clear</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Honest Limits Footer -->
+        <footer class="pt-gutter-md border-t border-outline-variant font-body text-body-sm text-on-surface-variant leading-relaxed flex flex-col gap-1">
+          <div><strong class="text-on-surface">Honest limits:</strong> lossless 8-bit grayscale PNG only (no JPEG, resizing, or RGB conversion) · max 77 lost rows (30.2%; &ge;78 fails cleanly) · contents-only (<code>0644</code>/<code>0755</code>, drops mtimes/symlinks) · integrity check, not encryption.</div>
+          <div>Runs verbatim <span class="font-code text-code-sm text-on-surface">glassraid.py</span> (<span class="font-code">RS(178,77)</span>, GF(2^8) <code>0x11D</code>, stdlib only) from commit <span class="font-code">1211620</span>. Standalone repo for Code Olympics Winter 2026 Sprint isolation.</div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- RIGHT 50%: Deep Charcoal Interactive Terminal & Plate Inspector -->
+    <section class="bg-dark-surface text-dark-ink flex flex-col min-h-[680px] lg:h-screen">
+      <div class="px-gutter-lg py-gutter-md border-b border-dark-outline bg-dark-container flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <span class="font-code text-code-sm text-primary-dark">pyodide</span>
+          <span class="font-label text-label-sm text-dark-muted">&mdash;</span>
+          <span class="font-code text-code-sm text-dark-muted">~/workspace</span>
         </div>
 
-        <div class="plate-card">
-          <div class="plate-label">
-            <span>HEAT-STRIP</span>
-            <span id="mapMeta">64×255</span>
+        <div class="flex items-center gap-gutter-md">
+          <div role="tablist" aria-label="Inspector view" class="inline-flex items-center gap-gutter-xs p-gutter-xs rounded-sm bg-dark-surface border border-dark-outline">
+            <button role="tab" id="tab-terminal" aria-selected="true" aria-controls="panel-terminal" tabindex="0" class="view-tab px-gutter-md py-gutter-xs rounded-sm bg-dark-container-high text-primary-dark font-label text-label-lg">
+              Terminal
+            </button>
+            <button role="tab" id="tab-plates" aria-selected="false" aria-controls="panel-plates" tabindex="-1" class="view-tab px-gutter-md py-gutter-xs rounded-sm text-dark-muted hover:text-dark-ink font-label text-label-lg">
+              Plates &amp; Files
+            </button>
+            <button role="tab" id="tab-source" aria-selected="false" aria-controls="panel-source" tabindex="-1" class="view-tab px-gutter-md py-gutter-xs rounded-sm text-dark-muted hover:text-dark-ink font-label text-label-lg">
+              glassraid.py
+            </button>
           </div>
-          <div class="img-box heat">
-            <img id="imgMap" alt="GlassRAID row health heat-strip" />
+          <button id="clear-terminal-btn" type="button" aria-label="Clear terminal output" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-dark-surface text-dark-muted border border-dark-outline hover:text-dark-ink">
+            <span class="material-symbols-outlined text-[17px]" aria-hidden="true">delete_sweep</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: Real Interactive Terminal -->
+      <div role="tabpanel" id="panel-terminal" aria-labelledby="tab-terminal" tabindex="0" class="flex-1 flex flex-col min-h-0 bg-dark-surface">
+        <div id="terminal-output" class="p-gutter-xl font-code text-code-md text-dark-ink flex-1 overflow-y-auto flex flex-col gap-gutter-lg min-h-0"></div>
+        <form id="terminal-form" class="border-t border-dark-outline bg-dark-container px-gutter-lg py-gutter-md flex items-center gap-gutter-md shrink-0">
+          <label for="cmd-input" class="font-code text-code-md text-primary-dark shrink-0 select-none">$</label>
+          <input id="cmd-input" type="text" autocomplete="off" spellcheck="false" placeholder="glassraid info plate.png" value="glassraid help" class="flex-1 bg-transparent border-0 p-0 font-code text-code-md text-dark-ink placeholder:text-dark-muted focus:ring-0 focus:outline-none min-w-0">
+          <button id="run-btn" type="submit" disabled class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-primary-dark text-on-primary-dark font-label text-label-lg shrink-0 disabled:opacity-40 disabled:cursor-not-allowed">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">play_arrow</span>
+            <span>Run</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 2: Plates & Virtual Workspace Files -->
+      <div role="tabpanel" id="panel-plates" aria-labelledby="tab-plates" tabindex="0" hidden class="flex-1 bg-dark-surface flex flex-col min-h-0">
+        <div id="plates-scroll" class="flex-1 overflow-y-auto p-gutter-xl flex flex-col gap-gutter-xl">
+          <div class="flex items-center justify-between gap-gutter-md flex-wrap">
+            <div>
+              <h3 class="font-title text-title-md text-dark-ink">Live PNG Plate Preview</h3>
+              <p class="font-body text-body-sm text-dark-muted">Auto-updates whenever <code>pack</code>, <code>damage</code>, <code>corrupt</code>, <code>info</code>, or <code>repair</code> writes a PNG in <code>~/workspace</code>.</p>
+            </div>
+            <button id="refresh-plates-btn" type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-dark-container text-dark-ink border border-dark-outline font-label text-label-sm hover:border-primary-dark">Refresh</button>
           </div>
-          <div class="legend">
-            <div><span class="sw" style="background:#fff"></span>Data OK</div>
-            <div><span class="sw" style="background:#a0a0a0"></span>Parity OK</div>
-            <div><span class="sw" style="background:#000"></span>Lost</div>
+
+          <div id="plates-grid" class="grid grid-cols-1 xl:grid-cols-2 gap-gutter-lg"></div>
+
+          <div class="border-t border-dark-outline pt-gutter-lg flex flex-col gap-gutter-sm">
+            <div class="flex items-center justify-between">
+              <h3 class="font-title text-title-md text-dark-ink">Workspace filesystem (<code>~/workspace</code>)</h3>
+              <span id="fs-count" class="font-code text-code-sm text-dark-muted tabular-nums">0 files</span>
+            </div>
+            <div class="overflow-x-auto border border-dark-outline rounded-sm">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-dark-outline bg-dark-container">
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-dark-muted">Path</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-dark-muted text-right">Size</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-dark-muted">SHA-256</th>
+                    <th class="px-gutter-md py-gutter-sm font-label text-label-sm text-dark-muted text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="fs-tbody" class="divide-y divide-dark-outline font-code text-code-sm"></tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>
 
-      <div id="infoOut" class="term">Waiting for cartridge…</div>
+      <!-- TAB 3: Verbatim glassraid.py Source -->
+      <div role="tabpanel" id="panel-source" aria-labelledby="tab-source" tabindex="0" hidden class="flex-1 bg-dark-surface flex flex-col min-h-0">
+        <div class="px-gutter-xl py-gutter-md border-b border-dark-outline bg-dark-container flex items-center justify-between gap-gutter-md flex-wrap">
+          <span class="font-code text-code-sm text-dark-ink">glassraid.py <span class="text-dark-muted">(verbatim from commit 1211620 · 300/300 counted lines)</span></span>
+          <button id="download-source-btn" type="button" class="px-gutter-md py-gutter-xs rounded-sm bg-dark-surface text-dark-ink border border-dark-outline font-label text-label-sm hover:border-primary-dark">Download glassraid.py</button>
+        </div>
+        <div id="source-wrap" class="flex-1 overflow-auto p-gutter-lg bg-dark-surface">
+          <pre id="source-pre" class="font-code text-code-sm text-dark-ink leading-5 whitespace-pre"></pre>
+        </div>
+      </div>
+
+      <!-- Terminal Status Footer -->
+      <footer class="px-gutter-lg py-gutter-sm border-t border-dark-outline bg-dark-container flex flex-wrap items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex items-center gap-gutter-lg">
+          <span class="flex items-center gap-gutter-xs font-code text-code-sm text-dark-muted tabular-nums">
+            <span>exit:</span><span id="status-exit" class="text-success">0</span>
+          </span>
+          <span class="flex items-center gap-gutter-xs font-code text-code-sm text-dark-muted tabular-nums">
+            <span>elapsed:</span><span id="status-elapsed">0 ms</span>
+          </span>
+          <span class="flex items-center gap-gutter-xs font-code text-code-sm text-dark-muted tabular-nums">
+            <span>files:</span><span id="status-files">0</span>
+          </span>
+        </div>
+        <span class="font-label text-label-sm text-dark-muted">Arrow Up/Down history · Tab autocomplete · &amp;&amp; chaining</span>
+      </footer>
     </section>
-
-    <!-- Step 4: Recover & Repair -->
-    <section class="panel">
-      <div class="panel-head">
-        <span class="panel-title">4. Recover, Verify SHA-256 &amp; Repair in Place</span>
-        <div class="btn-row">
-          <button id="btnUnpack" class="primary" disabled>Unpack &amp; Verify SHA-256</button>
-          <button id="btnRepair" class="cyan" disabled>Repair in Place</button>
-        </div>
-      </div>
-
-      <div id="resultOut" class="term">Run an attack above (or leave intact), then click <strong>Unpack &amp; Verify SHA-256</strong> or <strong>Repair in Place</strong>.</div>
-      <div id="recoveredFiles" class="files-list"></div>
-    </section>
-
-    <footer>
-      <div>
-        Verbatim <code>glassraid.py</code> from commit
-        <a href="https://github.com/hemanth2607-cyber/glassraid/tree/12116208c06dc2b4e37eebc8bf2cba7482f3eec4" target="_blank" rel="noopener"><code>1211620</code></a>
-        (Code Olympics Winter 2026 · Sprint lane).
-      </div>
-      <div>
-        Honest limits: lossless 8-bit grayscale PNG only · max 77 lost rows (30.2%) · contents-only (0644/0755) · integrity, not encryption.
-      </div>
-    </footer>
   </div>
 
   <script src="https://cdn.jsdelivr.net/pyodide/v0.27.5/full/pyodide.js"></script>
   <script>
-    "use strict";
+    (function () {
+      "use strict";
 
-    let pyodide = null;
-    let origBytes = null;
-    let curBytes = null;
-    let mapBytes = null;
-    let origPackedSha = "";
-    let lastAttackLabel = "Intact (0 rows lost)";
-    let activeUrls = [];
+      const terminalOutput = document.getElementById("terminal-output");
+      const terminalForm = document.getElementById("terminal-form");
+      const cmdInput = document.getElementById("cmd-input");
+      const runBtn = document.getElementById("run-btn");
+      const statusDot = document.getElementById("status-dot");
+      const statusLabel = document.getElementById("status-label");
+      const statusExit = document.getElementById("status-exit");
+      const statusElapsed = document.getElementById("status-elapsed");
+      const statusFiles = document.getElementById("status-files");
+      const platesGrid = document.getElementById("plates-grid");
+      const fsTbody = document.getElementById("fs-tbody");
+      const fsCount = document.getElementById("fs-count");
+      const sourcePre = document.getElementById("source-pre");
+      const uploadInput = document.getElementById("upload-input");
 
-    const $ = (id) => document.getElementById(id);
+      const commandHistory = [];
+      let historyIndex = -1;
+      let pyodide = null;
+      let glassraidSrc = "";
+      let activeBlobUrls = [];
+      let busy = false;
 
-    function setBanner(text, meta, cls = "") {
-      const b = $("statusBanner");
-      b.className = "status-banner" + (cls ? " " + cls : "");
-      $("statusText").textContent = text;
-      $("statusMeta").textContent = meta;
-    }
+      // Tabs
+      const tabs = document.querySelectorAll(".view-tab");
+      const panels = {
+        "tab-terminal": document.getElementById("panel-terminal"),
+        "tab-plates": document.getElementById("panel-plates"),
+        "tab-source": document.getElementById("panel-source"),
+      };
 
-    function setControlsEnabled(on) {
-      document.querySelectorAll("button").forEach((btn) => { btn.disabled = !on; });
-    }
+      function switchTab(id) {
+        tabs.forEach(function (t) {
+          const on = t.id === id;
+          t.setAttribute("aria-selected", on ? "true" : "false");
+          t.setAttribute("tabindex", on ? "0" : "-1");
+          t.classList.toggle("bg-dark-container-high", on);
+          t.classList.toggle("text-primary-dark", on);
+          t.classList.toggle("text-dark-muted", !on);
+        });
+        Object.keys(panels).forEach(function (k) { panels[k].hidden = (k !== id); });
+        if (id === "tab-plates" && pyodide) refreshWorkspaceViews();
+      }
 
-    function makeBlobUrl(bytes, mime = "image/png") {
-      const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
-      activeUrls.push(url);
-      return url;
-    }
-
-    function revokeUnused(keep) {
-      activeUrls = activeUrls.filter((u) => {
-        if (keep.includes(u)) return true;
-        URL.revokeObjectURL(u);
-        return false;
+      tabs.forEach(function (tab) {
+        tab.addEventListener("click", function () { switchTab(tab.id); });
       });
-    }
 
-    function downloadBytes(bytes, filename, mime = "application/octet-stream") {
-      const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function fmtBytes(n) {
-      if (n < 1024) return n + " B";
-      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KiB";
-      return (n / (1024 * 1024)).toFixed(2) + " MiB";
-    }
-
-    function toUint8(proxy) {
-      const out = proxy.toJs({ create_pyproxies: false });
-      proxy.destroy();
-      return out instanceof Uint8Array ? out : new Uint8Array(out);
-    }
-
-    async function init() {
-      try {
-        const resp = await fetch("./glassraid.py");
-        if (!resp.ok) throw new Error("Failed to fetch glassraid.py: HTTP " + resp.status);
-        const src = await resp.text();
-
-        pyodide = await loadPyodide();
-        pyodide.FS.writeFile("/glassraid.py", src, { encoding: "utf8" });
-
-        await pyodide.runPythonAsync(`
-import hashlib, io, json, os, random, shutil, sys, tempfile
-if "/" not in sys.path:
-    sys.path.insert(0, "/")
-import glassraid
-
-def _reset_dir(p):
-    if os.path.exists(p):
-        shutil.rmtree(p)
-    os.makedirs(p, exist_ok=True)
-
-def gr_pack_sample():
-    src = "/tmp/gr_src"
-    _reset_dir(src)
-    os.makedirs(os.path.join(src, "src"), exist_ok=True)
-    with open(os.path.join(src, "README.txt"), "wb") as f:
-        f.write(b"GlassRAID sample archive!\\nPacked live inside your browser using unmodified glassraid.py.\\n")
-    with open(os.path.join(src, "src", "hello.py"), "wb") as f:
-        f.write(b"def greet(name='judge'):\\n    return f'Hello, {name} - every byte recovered!'\\n")
-    with open(os.path.join(src, "sample_data.bin"), "wb") as f:
-        f.write(random.Random(42).randbytes(81920))
-    packed = glassraid.pack_dir(src)
-    cart = glassraid.seal(packed)
-    return {"cart": cart, "packed_len": len(packed), "sha256": hashlib.sha256(packed).hexdigest(), "files": 3}
-
-def _b(x):
-    return x.to_bytes() if hasattr(x, "to_bytes") else bytes(x)
-
-def gr_reset_src():
-    _reset_dir("/tmp/gr_src")
-
-def gr_pack_src_dir(count):
-    packed = glassraid.pack_dir("/tmp/gr_src")
-    cart = glassraid.seal(packed)
-    return {"cart": cart, "packed_len": len(packed), "sha256": hashlib.sha256(packed).hexdigest(), "files": count}
-
-def gr_info(png_bytes):
-    data = _b(png_bytes)
-    w, h, rows = glassraid.decode_png(data)
-    k, m, slen, shards = glassraid.unframe_rows(rows)
-    good = sum(s is not None for s in shards)
-    bad = len(shards) - good
-    bar = "".join("#" if all(s is not None for s in shards[i:i+3]) else "." for i in range(0, len(shards), 3))
-    rec = (good >= k and 32 < slen <= glassraid.MAX_PACKED_BYTES + 32)
-    hmap = glassraid.encode_png([
-        (b"\\xff" if i < k else b"\\xa0") * 64 if s is not None else b"\\x00" * 64
-        for i, s in enumerate(shards)
-    ])
-    text = (
-        f"glassraid cartridge ({w}x{h} px, RS({k},{m}), stream_len={slen})\\n"
-        f"rows: {good}/{len(shards)} good, {bad} bad\\n"
-        f"plate:  [{bar}] recoverable: {'yes' if rec else 'no'}"
-    )
-    return {"w": w, "h": h, "k": k, "m": m, "good": good, "bad": bad, "slen": slen, "recoverable": rec, "text": text, "map": hmap}
-
-def gr_damage(png_bytes, mode):
-    cart = _b(png_bytes)
-    if mode == "reset":
-        return {"png": cart, "label": "Intact (0 rows lost)", "wrapper_broken": False}
-    if mode == "scattered20":
-        cnt, h, out = glassraid.damage_png_bytes(cart, 20, contiguous=False, seed=42)
-        return {"png": out, "label": f"Scattered wipe ({cnt}/{h} rows lost)", "wrapper_broken": False}
-    if mode == "contiguous20":
-        cnt, h, out = glassraid.damage_png_bytes(cart, 20, contiguous=True, seed=42)
-        return {"png": out, "label": f"Contiguous wipe ({cnt}/{h} rows lost)", "wrapper_broken": False}
-    if mode == "max77":
-        cnt, h, out = glassraid.damage_png_bytes(cart, 30.1, contiguous=True, seed=7)
-        return {"png": out, "label": f"Max guaranteed wipe ({cnt}/{h} rows lost)", "wrapper_broken": False}
-    if mode == "over78":
-        cnt, h, out = glassraid.damage_png_bytes(cart, 30.5, contiguous=True, seed=7)
-        return {"png": out, "label": f"Over-limit wipe ({cnt}/{h} rows lost — expect clean failure)", "wrapper_broken": False}
-    if mode == "trunc25":
-        return {"png": cart[:len(cart) * 3 // 4], "label": "Truncated 25% of raw PNG bytes", "wrapper_broken": True}
-    if mode == "flips20":
-        rng = random.Random(2026)
-        s, e = cart.index(b"IDAT") + 4, len(cart) - 16
-        buf = bytearray(cart)
-        for p in rng.sample(range(s, e), 20):
-            buf[p] ^= 1
-        return {"png": bytes(buf), "label": "20 random bit flips inside IDAT", "wrapper_broken": True}
-    if mode == "del1":
-        s, e = cart.index(b"IDAT") + 4, len(cart) - 16
-        mid = (s + e) // 2
-        return {"png": cart[:mid] + cart[mid + 1:], "label": "1-byte deleted mid-IDAT (stream shifted)", "wrapper_broken": True}
-    if mode == "flipcrop50":
-        out = glassraid.encode_png(glassraid.decode_png(cart)[2][::-1][50:])
-        return {"png": out, "label": "Flipped upside-down + 50 rows cropped", "wrapper_broken": False}
-    raise ValueError(f"unknown mode: {mode}")
-
-def gr_unpack(png_bytes):
-    out_dir = "/tmp/gr_out"
-    if os.path.exists(out_dir):
-        shutil.rmtree(out_dir)
-    packed = glassraid.open_cartridge(_b(png_bytes))
-    n = glassraid.unpack_bytes(packed, out_dir)
-    files = []
-    for root, dirs, fnames in os.walk(out_dir):
-        for fn in sorted(fnames):
-            full = os.path.join(root, fn)
-            rel = os.path.relpath(full, out_dir).replace(os.sep, "/")
-            raw = open(full, "rb").read()
-            files.append({"path": rel, "size": len(raw), "bytes": raw})
-    files.sort(key=lambda x: x["path"])
-    return {"entries": n, "sha256": hashlib.sha256(packed).hexdigest(), "files": files}
-
-def gr_repair(png_bytes):
-    packed = glassraid.open_cartridge(_b(png_bytes))
-    repaired = glassraid.seal(packed)
-    return {"png": repaired, "sha256": hashlib.sha256(packed).hexdigest()}
-
-def gr_demo():
-    buf = io.StringIO()
-    old = sys.stdout
-    sys.stdout = buf
-    try:
-        glassraid.cmd_demo(None)
-    finally:
-        sys.stdout = old
-    return buf.getvalue()
-`);
-
-        setControlsEnabled(true);
-        setBanner("Pyodide ready — running unmodified glassraid.py locally in WebAssembly.", "READY", "ready");
-        await loadSample();
-      } catch (err) {
-        setBanner("Failed to initialize: " + err.message, "ERROR", "error");
+      function fmtBytes(n) {
+        if (n < 1024) return n + " B";
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KiB";
+        return (n / (1024 * 1024)).toFixed(2) + " MiB";
       }
-    }
 
-    function showCartridgeImage(imgEl, bytes, overlayEl, reasonText, wrapperBroken) {
-      if (overlayEl) overlayEl.style.display = "none";
-      const url = makeBlobUrl(bytes, "image/png");
-      imgEl.onload = () => {
-        if (overlayEl) overlayEl.style.display = "none";
-      };
-      imgEl.onerror = () => {
-        if (overlayEl) {
-          $("brokenReason").textContent = reasonText || "Container bytes were mutated (truncation / flip / deletion).";
-          overlayEl.style.display = "flex";
+      function downloadBytes(bytes, filename, mime) {
+        const url = URL.createObjectURL(new Blob([bytes], { type: mime || "application/octet-stream" }));
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+
+      function appendEntry(cmd, stdout, stderr, exitCode, elapsedMs) {
+        const block = document.createElement("div");
+        block.className = "flex flex-col gap-gutter-xs";
+
+        const prompt = document.createElement("div");
+        prompt.className = "flex items-center gap-gutter-sm text-dark-ink";
+        const dollar = document.createElement("span");
+        dollar.className = "text-primary-dark select-none";
+        dollar.textContent = "$";
+        const cmdText = document.createElement("span");
+        cmdText.className = "font-medium break-all";
+        cmdText.textContent = cmd;
+        prompt.appendChild(dollar);
+        prompt.appendChild(cmdText);
+        block.appendChild(prompt);
+
+        if (stdout) {
+          const out = document.createElement("pre");
+          out.className = "pl-gutter-lg font-code text-code-sm text-dark-muted whitespace-pre-wrap break-words leading-relaxed m-0";
+          if (stdout.indexOf("recoverable: yes") !== -1 || stdout.indexOf("demo ok:") !== -1 || stdout.indexOf("IDENTICAL") !== -1) {
+            out.classList.remove("text-dark-muted");
+            out.classList.add("text-success");
+          }
+          out.textContent = stdout.replace(/\n$/, "");
+          block.appendChild(out);
         }
-      };
-      imgEl.src = url;
-      if (wrapperBroken && overlayEl) {
-        $("brokenReason").textContent = reasonText;
+        if (stderr) {
+          const err = document.createElement("pre");
+          err.className = "pl-gutter-lg font-code text-code-sm text-error whitespace-pre-wrap break-words leading-relaxed m-0";
+          err.textContent = stderr.replace(/\n$/, "");
+          block.appendChild(err);
+        }
+
+        terminalOutput.appendChild(block);
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
+        statusExit.textContent = String(exitCode);
+        statusExit.className = exitCode === 0 ? "text-success" : "text-error";
+        statusElapsed.textContent = elapsedMs + " ms";
       }
-      return url;
-    }
 
-    function refreshInfo(wrapperBroken = false) {
-      const infoRes = pyodide.globals.get("gr_info");
-      let pyVal = null;
-      try {
-        pyVal = infoRes(curBytes);
-        const w = pyVal.get("w"), h = pyVal.get("h"), good = pyVal.get("good"), bad = pyVal.get("bad");
-        const rec = pyVal.get("recoverable");
-        const text = pyVal.get("text");
-        mapBytes = toUint8(pyVal.get("map"));
-
-        $("curMeta").textContent = `${w}×${h} px · ${fmtBytes(curBytes.length)}`;
-        $("curDesc").textContent = `${lastAttackLabel} — ${good}/${good + bad} rows good.`;
-        $("infoOut").textContent = text;
-        $("infoOut").className = "term " + (rec ? "ok" : "err");
-
-        const origUrl = showCartridgeImage($("imgOrig"), origBytes, null, "", false);
-        const curUrl = showCartridgeImage($("imgCur"), curBytes, $("brokenOverlay"), lastAttackLabel, wrapperBroken);
-        const mapUrl = makeBlobUrl(mapBytes, "image/png");
-        $("imgMap").src = mapUrl;
-        revokeUnused([origUrl, curUrl, mapUrl]);
-      } catch (err) {
-        $("infoOut").textContent = "error: " + err.message;
-        $("infoOut").className = "term err";
-      } finally {
-        if (pyVal) pyVal.destroy();
-        infoRes.destroy();
+      function appendNotice(text, cls) {
+        const line = document.createElement("div");
+        line.className = "font-code text-code-sm " + (cls || "text-dark-muted");
+        line.textContent = text;
+        terminalOutput.appendChild(line);
+        terminalOutput.scrollTop = terminalOutput.scrollHeight;
       }
-    }
 
-    async function loadSample() {
-      const t0 = performance.now();
-      const fn = pyodide.globals.get("gr_pack_sample");
-      const res = fn();
-      origBytes = toUint8(res.get("cart"));
-      curBytes = origBytes.slice();
-      origPackedSha = res.get("sha256");
-      const packedLen = res.get("packed_len");
-      const files = res.get("files");
-      res.destroy(); fn.destroy();
+      function revokeBlobs() {
+        activeBlobUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+        activeBlobUrls = [];
+      }
 
-      lastAttackLabel = "Intact (0 rows lost)";
-      $("origMeta").textContent = fmtBytes(origBytes.length);
-      $("packSummary").textContent = `Packed ${files} sample files (${fmtBytes(packedLen)} compressed → ${fmtBytes(origBytes.length)} PNG) in ${Math.round(performance.now() - t0)} ms`;
-      $("recoveredFiles").innerHTML = "";
-      $("resultOut").className = "term";
-      $("resultOut").textContent = `Packed SHA-256: ${origPackedSha}\nTry an attack button above, then Unpack & Verify SHA-256 or Repair in Place.`;
-      refreshInfo(false);
-    }
+      function refreshWorkspaceViews() {
+        if (!pyodide) return;
+        revokeBlobs();
+        const fn = pyodide.globals.get("gr_list_workspace");
+        let res = null;
+        try {
+          res = fn();
+          const jsonStr = res;
+          const items = JSON.parse(jsonStr);
+          statusFiles.textContent = String(items.length);
+          fsCount.textContent = items.length + (items.length === 1 ? " file" : " files");
 
-    async function packSelectedFiles(fileList) {
-      if (!fileList || !fileList.length) return;
-      $("recoveredFiles").innerHTML = "";
-      const resetFn = pyodide.globals.get("gr_reset_src");
-      const packFn = pyodide.globals.get("gr_pack_src_dir");
-      const t0 = performance.now();
-      try {
-        resetFn();
-        let count = 0;
+          // Workspace file table
+          fsTbody.textContent = "";
+          if (!items.length) {
+            const tr = document.createElement("tr");
+            const td = document.createElement("td");
+            td.colSpan = 4;
+            td.className = "px-gutter-md py-gutter-md text-dark-muted";
+            td.textContent = "(workspace is empty)";
+            tr.appendChild(td);
+            fsTbody.appendChild(tr);
+          } else {
+            items.forEach(function (it) {
+              const tr = document.createElement("tr");
+              tr.className = "hover:bg-dark-container";
+
+              const tdPath = document.createElement("td");
+              tdPath.className = "px-gutter-md py-gutter-sm text-dark-ink break-all";
+              tdPath.textContent = it.path;
+
+              const tdSize = document.createElement("td");
+              tdSize.className = "px-gutter-md py-gutter-sm text-right text-dark-muted tabular-nums whitespace-nowrap";
+              tdSize.textContent = fmtBytes(it.size);
+
+              const tdSha = document.createElement("td");
+              tdSha.className = "px-gutter-md py-gutter-sm text-dark-muted tabular-nums whitespace-nowrap";
+              tdSha.textContent = it.sha12;
+
+              const tdAct = document.createElement("td");
+              tdAct.className = "px-gutter-md py-gutter-sm text-right whitespace-nowrap";
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "px-2 py-0.5 rounded-sm bg-dark-container text-primary-dark border border-dark-outline text-code-sm hover:border-primary-dark";
+              btn.textContent = "Download";
+              btn.addEventListener("click", function () {
+                const raw = pyodide.FS.readFile("/workspace/" + it.path);
+                downloadBytes(raw, it.path.split("/").pop(), it.path.toLowerCase().endsWith(".png") ? "image/png" : "application/octet-stream");
+              });
+              tdAct.appendChild(btn);
+
+              tr.appendChild(tdPath);
+              tr.appendChild(tdSize);
+              tr.appendChild(tdSha);
+              tr.appendChild(tdAct);
+              fsTbody.appendChild(tr);
+            });
+          }
+
+          // PNG plates grid
+          platesGrid.textContent = "";
+          const pngs = items.filter(function (it) { return it.path.toLowerCase().endsWith(".png"); });
+          if (!pngs.length) {
+            const empty = document.createElement("div");
+            empty.className = "col-span-full p-gutter-lg rounded-sm border border-dark-outline bg-dark-container font-code text-code-sm text-dark-muted";
+            empty.textContent = "No PNG files in ~/workspace yet. Run: glassraid pack sample plate";
+            platesGrid.appendChild(empty);
+          } else {
+            pngs.forEach(function (it) {
+              const card = document.createElement("div");
+              card.className = "rounded-sm border border-dark-outline bg-dark-container p-gutter-md flex flex-col gap-gutter-sm";
+
+              const head = document.createElement("div");
+              head.className = "flex items-center justify-between gap-gutter-sm";
+              const title = document.createElement("span");
+              title.className = "font-code text-code-sm text-dark-ink break-all";
+              title.textContent = it.path;
+              const meta = document.createElement("span");
+              meta.className = "font-code text-code-sm text-dark-muted tabular-nums whitespace-nowrap";
+              meta.textContent = fmtBytes(it.size);
+              head.appendChild(title);
+              head.appendChild(meta);
+              card.appendChild(head);
+
+              const box = document.createElement("div");
+              box.className = "relative rounded-sm border border-dark-outline bg-[#060708] min-h-[160px] flex items-center justify-center overflow-hidden p-2";
+              const raw = pyodide.FS.readFile("/workspace/" + it.path);
+              const url = URL.createObjectURL(new Blob([raw], { type: "image/png" }));
+              activeBlobUrls.push(url);
+              const img = document.createElement("img");
+              img.alt = it.path;
+              img.className = "pixelated max-h-[220px] max-w-full object-contain block";
+              if (it.path.toLowerCase().indexOf("health") !== -1) {
+                img.style.width = "64px";
+                img.style.height = "200px";
+                img.style.objectFit = "fill";
+              }
+              img.onerror = function () {
+                img.hidden = true;
+                const overlay = document.createElement("div");
+                overlay.className = "p-gutter-md text-center font-code text-code-sm text-secondary leading-relaxed";
+                const strong = document.createElement("div");
+                strong.textContent = "Browser <img> cannot decode this broken PNG wrapper.";
+                const sub = document.createElement("div");
+                sub.className = "text-success mt-1";
+                sub.textContent = "GlassRAID's O(N) GRD1 carver can still read intact rows!";
+                overlay.appendChild(strong);
+                overlay.appendChild(sub);
+                box.appendChild(overlay);
+              };
+              img.src = url;
+              box.appendChild(img);
+              card.appendChild(box);
+
+              const foot = document.createElement("div");
+              foot.className = "flex items-center justify-between gap-gutter-sm font-code text-code-sm";
+              const note = document.createElement("span");
+              note.className = "text-dark-muted truncate";
+              note.textContent = it.gr_summary || ("sha256: " + it.sha12 + "…");
+              if (it.gr_ok === true) { note.className = "text-success truncate"; }
+              else if (it.gr_ok === false) { note.className = "text-error truncate"; }
+              const dl = document.createElement("button");
+              dl.type = "button";
+              dl.className = "text-tertiary hover:underline shrink-0";
+              dl.textContent = "Download";
+              dl.addEventListener("click", function () { downloadBytes(raw, it.path.split("/").pop(), "image/png"); });
+              foot.appendChild(note);
+              foot.appendChild(dl);
+              card.appendChild(foot);
+
+              platesGrid.appendChild(card);
+            });
+          }
+        } finally {
+          fn.destroy();
+        }
+      }
+
+      async function handleUploadFiles(fileList) {
+        if (!pyodide || !fileList || !fileList.length) return;
+        const upDir = "/workspace/uploads";
+        pyodide.FS.mkdirTree(upDir);
+        const names = [];
         for (const f of fileList) {
           const rel = (f.webkitRelativePath || f.name).replace(/^\/+/, "").replaceAll("\\", "/");
           const parts = rel.split("/").filter(Boolean);
           if (!parts.length || parts.includes("..") || parts.includes(".")) {
-            throw new Error("Unsupported relative path: " + rel);
+            appendEntry("upload " + rel, "", "error: unsupported relative path", 1, 0);
+            continue;
           }
           if (parts.length > 1) {
-            pyodide.FS.mkdirTree("/tmp/gr_src/" + parts.slice(0, -1).join("/"));
+            pyodide.FS.mkdirTree(upDir + "/" + parts.slice(0, -1).join("/"));
           }
           const buf = new Uint8Array(await f.arrayBuffer());
-          pyodide.FS.writeFile("/tmp/gr_src/" + parts.join("/"), buf);
-          count++;
+          pyodide.FS.writeFile(upDir + "/" + parts.join("/"), buf);
+          names.push("uploads/" + parts.join("/"));
         }
-        const res = packFn(count);
-        origBytes = toUint8(res.get("cart"));
-        curBytes = origBytes.slice();
-        origPackedSha = res.get("sha256");
-        const packedLen = res.get("packed_len");
-        const files = res.get("files");
-        res.destroy();
-        lastAttackLabel = "Intact (0 rows lost)";
-        $("origMeta").textContent = fmtBytes(origBytes.length);
-        $("packSummary").textContent = `Packed ${files} file(s) (${fmtBytes(packedLen)} compressed → ${fmtBytes(origBytes.length)} PNG) in ${Math.round(performance.now() - t0)} ms`;
-        $("resultOut").className = "term ok";
-        $("resultOut").textContent = `Packed ${files} file(s) cleanly.\nSHA-256: ${origPackedSha}`;
-        refreshInfo(false);
-      } catch (err) {
-        $("resultOut").className = "term err";
-        $("resultOut").textContent = err.message;
-      } finally {
-        resetFn.destroy();
-        packFn.destroy();
+        appendEntry("upload (" + names.length + " files)", "uploaded to ~/workspace/uploads/:\n" + names.map(function (n) { return "  " + n; }).join("\n") + "\nTry: glassraid pack uploads myplate", "", 0, 1);
+        refreshWorkspaceViews();
+        uploadInput.value = "";
       }
-    }
 
-    async function openExistingPng(file) {
-      if (!file) return;
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      origBytes = bytes.slice();
-      curBytes = bytes.slice();
-      origPackedSha = "";
-      lastAttackLabel = `Loaded ${file.name}`;
-      $("origMeta").textContent = fmtBytes(origBytes.length);
-      $("packSummary").textContent = `Loaded cartridge: ${file.name} (${fmtBytes(bytes.length)})`;
-      $("recoveredFiles").innerHTML = "";
-      $("resultOut").className = "term";
-      $("resultOut").textContent = `Loaded ${file.name}. Click Unpack & Verify SHA-256 or Repair in Place.`;
-      refreshInfo(false);
-    }
+      function execCommandLine(rawCmd) {
+        const cmd = rawCmd.trim();
+        if (!cmd || !pyodide || busy) return;
+        commandHistory.unshift(cmd);
+        historyIndex = -1;
 
-    function applyDamage(mode) {
-      if (!origBytes) return;
-      const fn = pyodide.globals.get("gr_damage");
-      try {
-        const res = fn(origBytes, mode);
-        curBytes = toUint8(res.get("png"));
-        lastAttackLabel = res.get("label");
-        const wrapperBroken = Boolean(res.get("wrapper_broken"));
-        res.destroy();
-        $("recoveredFiles").innerHTML = "";
-        $("resultOut").className = "term";
-        $("resultOut").textContent = `Applied: ${lastAttackLabel}\nNow click "Unpack & Verify SHA-256" or "Repair in Place".`;
-        refreshInfo(wrapperBroken);
-      } catch (err) {
-        $("resultOut").className = "term err";
-        $("resultOut").textContent = err.message;
-      } finally {
-        fn.destroy();
-      }
-    }
-
-    function runUnpack() {
-      if (!curBytes) return;
-      $("recoveredFiles").innerHTML = "";
-      const t0 = performance.now();
-      const fn = pyodide.globals.get("gr_unpack");
-      let res = null;
-      try {
-        res = fn(curBytes);
-        const ms = Math.round(performance.now() - t0);
-        const entries = res.get("entries");
-        const sha = res.get("sha256");
-        const pyFiles = res.get("files");
-        const match = origPackedSha ? (sha === origPackedSha ? "MATCHES ORIGINAL" : "MISMATCH") : "VERIFIED INSIDE STREAM";
-        $("resultOut").className = "term ok";
-        $("resultOut").textContent =
-          `Recovered ${entries} entries in ${ms} ms!\n` +
-          `SHA-256: ${sha} (${match})`;
-
-        const list = $("recoveredFiles");
-        for (let i = 0; i < pyFiles.length; i++) {
-          const item = pyFiles.get(i);
-          const rel = item.get("path");
-          const size = item.get("size");
-          const raw = toUint8(item.get("bytes"));
-          item.destroy();
-
-          const row = document.createElement("div");
-          row.className = "file-row";
-          const left = document.createElement("span");
-          left.textContent = `${rel} `;
-          const meta = document.createElement("span");
-          meta.className = "file-meta";
-          meta.textContent = `(${fmtBytes(size)})`;
-          left.appendChild(meta);
-
-          const btn = document.createElement("button");
-          btn.textContent = "Download";
-          btn.onclick = () => downloadBytes(raw, rel.split("/").pop());
-
-          row.appendChild(left);
-          row.appendChild(btn);
-          list.appendChild(row);
+        const lower = cmd.toLowerCase();
+        if (lower === "clear") {
+          terminalOutput.textContent = "";
+          statusExit.textContent = "0";
+          statusExit.className = "text-success";
+          statusElapsed.textContent = "0 ms";
+          return;
         }
-        pyFiles.destroy();
-      } catch (err) {
-        $("resultOut").className = "term err";
-        $("resultOut").textContent = `Clean failure — nothing written:\n${err.message}`;
-      } finally {
-        if (res) res.destroy();
-        fn.destroy();
-      }
-    }
-
-    function runRepair() {
-      if (!curBytes) return;
-      const t0 = performance.now();
-      const fn = pyodide.globals.get("gr_repair");
-      let res = null;
-      try {
-        res = fn(curBytes);
-        const repaired = toUint8(res.get("png"));
-        const sha = res.get("sha256");
-        const ms = Math.round(performance.now() - t0);
-        let identical = origBytes && repaired.length === origBytes.length;
-        if (identical) {
-          for (let i = 0; i < repaired.length; i++) {
-            if (repaired[i] !== origBytes[i]) { identical = false; break; }
-          }
+        if (lower === "upload") {
+          uploadInput.click();
+          return;
         }
-        curBytes = repaired;
-        lastAttackLabel = "Repaired — all 255 rows restored";
-        refreshInfo(false);
-        $("resultOut").className = "term ok";
-        $("resultOut").textContent =
-          `Repaired in ${ms} ms — full 77-row redundancy restored!\n` +
-          `SHA-256: ${sha}\n` +
-          `Byte-identical to intact cartridge: ${identical ? "TRUE" : (origPackedSha ? "FALSE" : "N/A (loaded PNG)")}`;
-      } catch (err) {
-        $("resultOut").className = "term err";
-        $("resultOut").textContent = `Repair refused — original untouched:\n${err.message}`;
-      } finally {
-        if (res) res.destroy();
-        fn.destroy();
-      }
-    }
 
-    function runDemo() {
-      const box = $("demoLog");
-      box.style.display = "block";
-      box.className = "term";
-      box.textContent = "Running python glassraid.py demo (6 attack modes on 100 KiB random data)…";
-      setTimeout(() => {
+        busy = true;
         const t0 = performance.now();
-        const fn = pyodide.globals.get("gr_demo");
+        const fn = pyodide.globals.get("gr_exec");
         try {
-          const out = fn();
-          box.className = "term ok";
-          box.textContent = out.trim() + `\n(completed in ${Math.round(performance.now() - t0)} ms in WebAssembly)`;
+          const rawJson = fn(cmd);
+          const res = JSON.parse(rawJson);
+          const elapsed = Math.round(performance.now() - t0);
+          if (res.action === "clear") {
+            terminalOutput.textContent = "";
+          } else if (res.action === "upload") {
+            uploadInput.click();
+          } else if (res.action === "download") {
+            try {
+              const bytes = pyodide.FS.readFile("/workspace/" + res.path);
+              downloadBytes(bytes, res.path.split("/").pop(), res.path.toLowerCase().endsWith(".png") ? "image/png" : "application/octet-stream");
+              appendEntry(cmd, "downloading " + res.path + " (" + fmtBytes(bytes.length) + ")", "", 0, elapsed);
+            } catch (e) {
+              appendEntry(cmd, "", "error: cannot read " + res.path, 1, elapsed);
+            }
+          } else {
+            appendEntry(cmd, res.stdout, res.stderr, res.code, elapsed);
+          }
+          refreshWorkspaceViews();
         } catch (err) {
-          box.className = "term err";
-          box.textContent = err.message;
+          appendEntry(cmd, "", "runtime error: " + err.message, 1, Math.round(performance.now() - t0));
+        } finally {
+          fn.destroy();
+          busy = false;
+        }
+      }
+
+      function autocomplete() {
+        if (!pyodide) return;
+        const val = cmdInput.value;
+        const parts = val.split(/\s+/);
+        const last = parts[parts.length - 1] || "";
+        const fn = pyodide.globals.get("gr_complete");
+        try {
+          const list = JSON.parse(fn(last, parts.length));
+          if (list.length === 1) {
+            parts[parts.length - 1] = list[0];
+            cmdInput.value = parts.join(" ");
+          } else if (list.length > 1) {
+            appendNotice("completions: " + list.join("  "), "text-tertiary");
+          }
         } finally {
           fn.destroy();
         }
-      }, 20);
-    }
+      }
 
-    // Wire events
-    $("btnSample").onclick = loadSample;
-    $("btnDemo").onclick = runDemo;
-    $("btnUnpack").onclick = runUnpack;
-    $("btnRepair").onclick = runRepair;
-    $("btnDlOrig").onclick = () => origBytes && downloadBytes(origBytes, "cartridge_intact.png", "image/png");
-    $("btnDlCur").onclick = () => curBytes && downloadBytes(curBytes, "cartridge_current.png", "image/png");
-    $("btnDlMap").onclick = () => mapBytes && downloadBytes(mapBytes, "health_map.png", "image/png");
-    $("fileInput").onchange = (e) => packSelectedFiles(e.target.files);
-    $("pngInput").onchange = (e) => openExistingPng(e.target.files[0]);
-    document.querySelectorAll("button[data-dmg]").forEach((btn) => {
-      btn.onclick = () => applyDamage(btn.getAttribute("data-dmg"));
-    });
+      async function bootPyodide() {
+        try {
+          const resp = await fetch("./glassraid.py");
+          if (!resp.ok) throw new Error("HTTP " + resp.status + " fetching glassraid.py");
+          glassraidSrc = await resp.text();
+          sourcePre.textContent = glassraidSrc
+            .split("\n")
+            .map(function (ln, i) { return String(i + 1).padStart(3, " ") + " | " + ln; })
+            .join("\n");
 
-    const dz = $("dropzone");
-    dz.addEventListener("dragover", (e) => { e.preventDefault(); dz.classList.add("drag"); });
-    dz.addEventListener("dragleave", () => dz.classList.remove("drag"));
-    dz.addEventListener("drop", (e) => {
-      e.preventDefault();
-      dz.classList.remove("drag");
-      if (e.dataTransfer.files.length) packSelectedFiles(e.dataTransfer.files);
-    });
+          appendNotice("Initializing Pyodide v0.27.5 (WebAssembly Python, zero server)…", "text-tertiary");
+          pyodide = await loadPyodide();
+          pyodide.FS.writeFile("/glassraid.py", glassraidSrc, { encoding: "utf8" });
 
-    init();
+          await pyodide.runPythonAsync(`
+import hashlib, io, json, os, random, shlex, shutil, sys
+if "/" not in sys.path:
+    sys.path.insert(0, "/")
+import glassraid
+
+WS = "/workspace"
+
+def gr_reset_workspace():
+    if os.path.exists(WS):
+        shutil.rmtree(WS)
+    os.makedirs(os.path.join(WS, "sample", "src"), exist_ok=True)
+    with open(os.path.join(WS, "sample", "README.txt"), "wb") as f:
+        f.write(b"GlassRAID interactive sandbox.\\nPacked live with unmodified glassraid.py inside Pyodide.\\n")
+    with open(os.path.join(WS, "sample", "src", "hello.py"), "wb") as f:
+        f.write(b"def greet(name='judge'):\\n    return f'Hello, {name} - every byte recovered!'\\n")
+    with open(os.path.join(WS, "sample", "data.bin"), "wb") as f:
+        f.write(random.Random(42).randbytes(81920))
+    os.chdir(WS)
+
+gr_reset_workspace()
+
+def _rel(path):
+    return os.path.relpath(os.path.abspath(path), WS).replace(os.sep, "/")
+
+def _safe_ws(path):
+    os.chdir(WS)
+    full = os.path.abspath(os.path.join(WS, path))
+    if os.path.commonpath([WS, full]) != WS:
+        raise ValueError("path escapes ~/workspace")
+    return full
+
+def _sha12(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+def gr_list_workspace():
+    items = []
+    for root, dirs, files in os.walk(WS):
+        dirs.sort()
+        for fn in sorted(files):
+            full = os.path.join(root, fn)
+            rel = _rel(full)
+            st = os.stat(full)
+            sha = _sha12(full)
+            entry = {"path": rel, "size": st.st_size, "sha12": sha[:12]}
+            if fn.lower().endswith(".png"):
+                try:
+                    data = open(full, "rb").read()
+                    w, h, rows = glassraid.decode_png(data)
+                    k, m, slen, shards = glassraid.unframe_rows(rows)
+                    good = sum(s is not None for s in shards)
+                    ok = (good >= k and 32 < slen <= glassraid.MAX_PACKED_BYTES + 32)
+                    entry["gr_summary"] = f"{w}x{h} · {good}/{len(shards)} rows · recoverable: {'yes' if ok else 'no'}"
+                    entry["gr_ok"] = ok
+                except Exception as exc:
+                    entry["gr_summary"] = f"non-GRD1 / unreadable: {exc}"
+                    entry["gr_ok"] = False
+            items.append(entry)
+    return json.dumps(items)
+
+def gr_complete(prefix, pos):
+    cmds = ["glassraid", "pack", "info", "damage", "unpack", "repair", "demo", "corrupt", "ls", "tree", "cat", "sha256sum", "cmp", "diff", "cp", "mv", "rm", "mkdir", "upload", "download", "help", "clear"]
+    if pos <= 1:
+        return json.dumps(sorted(c for c in cmds if c.startswith(prefix)))
+    entries = []
+    base = os.path.dirname(prefix)
+    leaf = os.path.basename(prefix)
+    target = os.path.join(WS, base) if base else WS
+    if os.path.isdir(target):
+        for name in sorted(os.listdir(target)):
+            if name.startswith(leaf):
+                rel = os.path.join(base, name).replace(os.sep, "/") if base else name
+                entries.append(rel + ("/" if os.path.isdir(os.path.join(target, name)) else ""))
+    return json.dumps(entries)
+
+def _split_chain(line):
+    # Split on unquoted && and ;
+    parts, cur, op, q, i = [], [], None, None, 0
+    while i < len(line):
+        ch = line[i]
+        if ch in ("'", '"') and (i == 0 or line[i-1] != "\\\\"):
+            if q is None: q = ch
+            elif q == ch: q = None
+            cur.append(ch)
+        elif q is None and line[i:i+2] == "&&":
+            parts.append((op, "".join(cur).strip()))
+            op, cur, i = "&&", [], i + 2
+            continue
+        elif q is None and ch == ";":
+            parts.append((op, "".join(cur).strip()))
+            op, cur = ";", []
+        else:
+            cur.append(ch)
+        i += 1
+    if "".join(cur).strip():
+        parts.append((op, "".join(cur).strip()))
+    return parts
+
+def _run_one(cmd_str):
+    os.chdir(WS)
+    argv = shlex.split(cmd_str)
+    if not argv:
+        return 0, "", "", None, None
+    head = argv[0]
+    if head in ("clear", "upload"):
+        return 0, "", "", head, None
+    if head == "download":
+        if len(argv) < 2:
+            return 1, "", "usage: download <path>", None, None
+        p = _safe_ws(argv[1])
+        if not os.path.isfile(p):
+            return 1, "", f"download: not a file: {argv[1]}", None, None
+        return 0, "", "", "download", _rel(p)
+
+    # Normalize python glassraid.py / python3 glassraid.py / glassraid
+    gr_argv = None
+    if head == "glassraid":
+        gr_argv = argv[1:]
+    elif head in ("python", "python3") and len(argv) >= 2 and os.path.basename(argv[1]) == "glassraid.py":
+        gr_argv = argv[2:]
+    elif head in ("pack", "unpack", "info", "damage", "repair", "demo"):
+        gr_argv = argv
+
+    if gr_argv is not None:
+        out_buf, err_buf = io.StringIO(), io.StringIO()
+        o_out, o_err = sys.stdout, sys.stderr
+        sys.stdout, sys.stderr = out_buf, err_buf
+        code = 0
+        try:
+            code = glassraid.main(gr_argv)
+        except SystemExit as exc:
+            code = int(exc.code) if isinstance(exc.code, int) else (0 if exc.code is None else 1)
+        except Exception as exc:
+            err_buf.write(f"error: {exc}\\n")
+            code = 1
+        finally:
+            sys.stdout, sys.stderr = o_out, o_err
+        return code, out_buf.getvalue(), err_buf.getvalue(), None, None
+
+    if head == "help":
+        return 0, (
+            "GlassRAID commands (runs unmodified glassraid.py):\\n"
+            "  glassraid pack <dir> <name> [dest]        Pack dir into GRD1 PNG (.png auto-added)\\n"
+            "  glassraid info <plate.png> [map.png]      Inspect rows & optional heat-strip PNG\\n"
+            "  glassraid damage <in> <out> --percent N [--contiguous] [--seed S]\\n"
+            "  glassraid unpack <plate.png> [outdir]     RS-recover, verify SHA-256 & extract\\n"
+            "  glassraid repair <in.png> <out.png>       Rebuild all 255 rows atomically\\n"
+            "  glassraid demo                            Run all 6 built-in recovery proofs\\n\\n"
+            "Container attack helpers:\\n"
+            "  corrupt truncate <in> <out> [pct=25]      Cut raw PNG bytes from the end\\n"
+            "  corrupt flip <in> <out> [n=20] [seed=2026] Flip random bits inside IDAT\\n"
+            "  corrupt delbyte <in> <out>                Delete 1 byte mid-IDAT (stream shift)\\n"
+            "  corrupt flipcrop <in> <out> [rows=50]     Flip vertically + drop top rows\\n\\n"
+            "Workspace shell:\\n"
+            "  ls [path], tree [path], cat <file>, sha256sum <file>, cmp <a> <b>,\\n"
+            "  diff -r <dirA> <dirB>, cp, mv, rm [-r], mkdir, upload, download <file>, clear\\n"
+        ), "", None, None
+
+    if head == "corrupt":
+        if len(argv) < 4:
+            return 1, "", "usage: corrupt <truncate|flip|delbyte|flipcrop> <in> <out> [arg]", None, None
+        sub, src, dst = argv[1], _safe_ws(argv[2]), _safe_ws(argv[3])
+        if not os.path.isfile(src):
+            return 1, "", f"corrupt: missing file: {argv[2]}", None, None
+        data = open(src, "rb").read()
+        if sub == "truncate":
+            pct = float(argv[4]) if len(argv) > 4 else 25.0
+            keep = max(0, min(len(data), int(len(data) * (100.0 - pct) / 100.0)))
+            out = data[:keep]
+            msg = f"truncated {pct:g}%: {len(data)} -> {len(out)} bytes -> {_rel(dst)}\\n"
+        elif sub == "flip":
+            cnt = int(argv[4]) if len(argv) > 4 else 20
+            seed = int(argv[5]) if len(argv) > 5 else 2026
+            s, e = data.index(b"IDAT") + 4, len(data) - 16
+            rng, buf = random.Random(seed), bytearray(data)
+            for p in rng.sample(range(s, e), min(cnt, max(0, e - s))):
+                buf[p] ^= 1
+            out = bytes(buf)
+            msg = f"flipped {cnt} bits inside IDAT (seed={seed}) -> {_rel(dst)}\\n"
+        elif sub == "delbyte":
+            s, e = data.index(b"IDAT") + 4, len(data) - 16
+            mid = (s + e) // 2
+            out = data[:mid] + data[mid + 1:]
+            msg = f"deleted 1 byte at offset {mid} ({len(data)} -> {len(out)} B) -> {_rel(dst)}\\n"
+        elif sub == "flipcrop":
+            rows = int(argv[4]) if len(argv) > 4 else 50
+            out = glassraid.encode_png(glassraid.decode_png(data)[2][::-1][rows:])
+            msg = f"flipped upside-down + cropped {rows} rows -> {_rel(dst)}\\n"
+        else:
+            return 1, "", f"corrupt: unknown mode: {sub}", None, None
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        with open(dst, "wb") as f:
+            f.write(out)
+        return 0, msg, "", None, None
+
+    if head == "ls":
+        target = _safe_ws(argv[1] if len(argv) > 1 else ".")
+        if not os.path.exists(target):
+            return 1, "", f"ls: not found: {argv[1]}", None, None
+        if os.path.isfile(target):
+            return 0, f"{_rel(target)}  ({os.path.getsize(target)} B)\\n", "", None, None
+        lines = []
+        for n in sorted(os.listdir(target)):
+            p = os.path.join(target, n)
+            lines.append(f"{n}/" if os.path.isdir(p) else f"{n}  ({os.path.getsize(p)} B)")
+        return 0, ("\\n".join(lines) + "\\n") if lines else "(empty)\\n", "", None, None
+
+    if head == "tree":
+        target = _safe_ws(argv[1] if len(argv) > 1 else ".")
+        if not os.path.isdir(target):
+            return 1, "", "tree: directory not found", None, None
+        lines = []
+        for root, dirs, files in os.walk(target):
+            dirs.sort()
+            depth = 0 if root == target else os.path.relpath(root, target).count(os.sep) + 1
+            if root != target:
+                lines.append("  " * (depth - 1) + os.path.basename(root) + "/")
+            for fn in sorted(files):
+                sz = os.path.getsize(os.path.join(root, fn))
+                lines.append("  " * depth + f"{fn} ({sz} B)")
+        return 0, "\\n".join(lines) + "\\n", "", None, None
+
+    if head == "cat":
+        if len(argv) < 2: return 1, "", "usage: cat <file>", None, None
+        p = _safe_ws(argv[1])
+        if not os.path.isfile(p): return 1, "", f"cat: not a file: {argv[1]}", None, None
+        raw = open(p, "rb").read()
+        if b"\\x00" in raw[:4096]:
+            return 0, f"[binary file: {len(raw)} bytes, sha256={_sha12(p)[:16]}…]\\n", "", None, None
+        return 0, raw[:8192].decode("utf-8", "replace") + ("\\n… (truncated)\\n" if len(raw) > 8192 else ""), "", None, None
+
+    if head == "sha256sum":
+        if len(argv) < 2: return 1, "", "usage: sha256sum <file> ...", None, None
+        lines = []
+        for arg in argv[1:]:
+            p = _safe_ws(arg)
+            if not os.path.isfile(p): return 1, "", f"sha256sum: not a file: {arg}", None, None
+            lines.append(f"{_sha12(p)}  {_rel(p)}")
+        return 0, "\\n".join(lines) + "\\n", "", None, None
+
+    if head == "cmp":
+        if len(argv) != 3: return 1, "", "usage: cmp <fileA> <fileB>", None, None
+        a, b = _safe_ws(argv[1]), _safe_ws(argv[2])
+        if not (os.path.isfile(a) and os.path.isfile(b)): return 1, "", "cmp: missing file", None, None
+        ba, bb = open(a, "rb").read(), open(b, "rb").read()
+        if ba == bb:
+            return 0, f"IDENTICAL ({len(ba)} bytes, sha256={hashlib.sha256(ba).hexdigest()[:16]}…)\\n", "", None, None
+        return 1, f"DIFFER ({len(ba)} B vs {len(bb)} B)\\n", "", None, None
+
+    if head == "diff":
+        args = [a for a in argv[1:] if a != "-r"]
+        if len(args) != 2: return 1, "", "usage: diff -r <dirA> <dirB>", None, None
+        da, db = _safe_ws(args[0]), _safe_ws(args[1])
+        if not (os.path.isdir(da) and os.path.isdir(db)): return 1, "", "diff: expected two directories", None, None
+        def map_dir(d):
+            m = {}
+            for r, ds, fs in os.walk(d):
+                ds.sort()
+                for f in sorted(fs):
+                    p = os.path.join(r, f)
+                    m[os.path.relpath(p, d).replace(os.sep, "/")] = _sha12(p)
+            return m
+        ma, mb = map_dir(da), map_dir(db)
+        if ma == mb:
+            return 0, f"IDENTICAL ({len(ma)} files match byte-for-byte)\\n", "", None, None
+        diffs = []
+        for k in sorted(set(ma) | set(mb)):
+            if k not in mb: diffs.append(f"- only in {args[0]}: {k}")
+            elif k not in ma: diffs.append(f"+ only in {args[1]}: {k}")
+            elif ma[k] != mb[k]: diffs.append(f"! differs: {k}")
+        return 1, "\\n".join(diffs) + "\\n", "", None, None
+
+    if head == "mkdir":
+        if len(argv) < 2: return 1, "", "usage: mkdir <dir>", None, None
+        os.makedirs(_safe_ws(argv[1]), exist_ok=True)
+        return 0, "", "", None, None
+
+    if head == "cp":
+        if len(argv) != 3: return 1, "", "usage: cp <src> <dst>", None, None
+        s, d = _safe_ws(argv[1]), _safe_ws(argv[2])
+        if os.path.isdir(s): shutil.copytree(s, d, dirs_exist_ok=True)
+        else: os.makedirs(os.path.dirname(d), exist_ok=True); shutil.copy2(s, d)
+        return 0, "", "", None, None
+
+    if head == "mv":
+        if len(argv) != 3: return 1, "", "usage: mv <src> <dst>", None, None
+        shutil.move(_safe_ws(argv[1]), _safe_ws(argv[2]))
+        return 0, "", "", None, None
+
+    if head == "rm":
+        rec = "-r" in argv[1:] or "-rf" in argv[1:]
+        targets = [a for a in argv[1:] if a not in ("-r", "-rf", "-f")]
+        if not targets: return 1, "", "usage: rm [-r] <path>...", None, None
+        for t in targets:
+            p = _safe_ws(t)
+            if os.path.isdir(p):
+                if not rec: return 1, "", f"rm: {t} is a directory (use -r)", None, None
+                shutil.rmtree(p)
+            elif os.path.exists(p):
+                os.unlink(p)
+        return 0, "", "", None, None
+
+    return 127, "", f"unknown command: {head}. Type 'help' for the command list.\\n", None, None
+
+def gr_exec(line):
+    chain = _split_chain(line)
+    all_out, all_err, code, action, apath = [], [], 0, None, None
+    for op, cmd in chain:
+        if op == "&&" and code != 0:
+            break
+        try:
+            code, out, err, action, apath = _run_one(cmd)
+        except Exception as exc:
+            code, out, err = 1, "", f"error: {exc}\\n"
+        if out: all_out.append(out)
+        if err: all_err.append(err)
+        if action:
+            return json.dumps({"code": code, "stdout": "".join(all_out), "stderr": "".join(all_err), "action": action, "path": apath})
+    return json.dumps({"code": code, "stdout": "".join(all_out), "stderr": "".join(all_err)})
+`);
+
+          statusDot.classList.remove("bg-secondary", "animate-pulse");
+          statusDot.classList.add("bg-primary");
+          statusLabel.textContent = "Pyodide ready";
+          runBtn.disabled = false;
+
+          appendNotice("Ready. Running initial pack & info on ~/workspace/sample…", "text-tertiary");
+          execCommandLine("glassraid pack sample plate && glassraid info plate.png health.png");
+          cmdInput.value = "glassraid damage plate.png broken.png --percent 20 --contiguous --seed 42";
+        } catch (err) {
+          statusDot.classList.remove("bg-secondary", "animate-pulse");
+          statusDot.classList.add("bg-error");
+          statusLabel.textContent = "Load failed";
+          appendEntry("init", "", "Failed to boot Pyodide runtime: " + err.message, 1, 0);
+        }
+      }
+
+      // Wire events
+      terminalForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        execCommandLine(cmdInput.value);
+      });
+
+      cmdInput.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (historyIndex + 1 < commandHistory.length) {
+            historyIndex++;
+            cmdInput.value = commandHistory[historyIndex];
+          }
+        } else if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (historyIndex > 0) {
+            historyIndex--;
+            cmdInput.value = commandHistory[historyIndex];
+          } else {
+            historyIndex = -1;
+            cmdInput.value = "";
+          }
+        } else if (e.key === "Tab") {
+          e.preventDefault();
+          autocomplete();
+        }
+      });
+
+      document.querySelectorAll(".preset-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const cmd = btn.getAttribute("data-cmd");
+          cmdInput.value = cmd;
+          switchTab("tab-terminal");
+          execCommandLine(cmd);
+        });
+      });
+
+      document.querySelectorAll(".flag-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          const flag = chip.getAttribute("data-flag");
+          const base = flag.split(" ")[0];
+          const re = new RegExp(base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?:\\s+\\S+)?");
+          if (re.test(cmdInput.value) && (base === "--percent" || base === "--seed")) {
+            cmdInput.value = cmdInput.value.replace(re, flag);
+          } else if (!cmdInput.value.includes(flag)) {
+            cmdInput.value = (cmdInput.value.trim() + " " + flag).trim();
+          }
+          switchTab("tab-terminal");
+          cmdInput.focus();
+        });
+      });
+
+      document.getElementById("copy-install-btn").addEventListener("click", function () {
+        const icon = document.getElementById("copy-install-icon");
+        const txt = document.getElementById("clone-cmd").textContent;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).catch(function () {});
+        }
+        icon.textContent = "check";
+        setTimeout(function () { icon.textContent = "content_copy"; }, 1400);
+      });
+
+      document.getElementById("clear-terminal-btn").addEventListener("click", function () {
+        terminalOutput.textContent = "";
+        statusExit.textContent = "0";
+        statusExit.className = "text-success";
+      });
+
+      document.getElementById("reset-demo-btn").addEventListener("click", function () {
+        if (!pyodide) return;
+        const fn = pyodide.globals.get("gr_reset_workspace");
+        try { fn(); } finally { fn.destroy(); }
+        terminalOutput.textContent = "";
+        switchTab("tab-terminal");
+        execCommandLine("glassraid pack sample plate && glassraid info plate.png health.png");
+      });
+
+      document.getElementById("refresh-plates-btn").addEventListener("click", refreshWorkspaceViews);
+      document.getElementById("download-source-btn").addEventListener("click", function () {
+        if (glassraidSrc) downloadBytes(new TextEncoder().encode(glassraidSrc), "glassraid.py", "text/x-python");
+      });
+      uploadInput.addEventListener("change", function (e) { handleUploadFiles(e.target.files); });
+
+      bootPyodide();
+    })();
   </script>
 </body>
 </html>
