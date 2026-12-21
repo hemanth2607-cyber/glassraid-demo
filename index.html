@@ -701,7 +701,7 @@
         name.className = "font-code text-[10.5px] text-dark-ink truncate w-full";
         name.textContent = it.path.split("/").pop();
         const st = document.createElement("div");
-        st.className = "font-code text-[10px] truncate w-full " + (it.gr_ok === true ? "text-success" : it.gr_ok === false ? "text-error" : "text-dark-muted");
+        st.className = "font-code text-[10px] truncate w-full " + (it.gr_ok === true ? "text-success" : it.gr_ok === "map" ? "text-tertiary" : it.gr_ok === false ? "text-error" : "text-dark-muted");
         st.textContent = it.gr_short || fmtBytes(it.size);
 
         card.append(box, name, st);
@@ -804,7 +804,7 @@
               const foot = document.createElement("div");
               foot.className = "flex items-center justify-between gap-2 font-code text-code-sm";
               const note = document.createElement("span");
-              note.className = it.gr_ok === true ? "text-success truncate" : it.gr_ok === false ? "text-error truncate" : "text-dark-muted truncate";
+              note.className = it.gr_ok === true ? "text-success truncate" : it.gr_ok === "map" ? "text-tertiary truncate" : it.gr_ok === false ? "text-error truncate" : "text-dark-muted truncate";
               note.textContent = it.gr_summary || ("sha256: " + it.sha12);
               const dl = document.createElement("button");
               dl.type = "button"; dl.className = "text-tertiary hover:underline shrink-0"; dl.textContent = "Download";
@@ -1138,12 +1138,17 @@ def gr_list_workspace():
                     with open(full, "rb") as f:
                         data = f.read()
                     w, h, rows = glassraid.decode_png(data)
-                    k, m, slen, shards = glassraid.unframe_rows(rows)
-                    good = sum(s is not None for s in shards)
-                    ok = (good >= k and 32 < slen <= glassraid.MAX_PACKED_BYTES + 32)
-                    entry["gr_summary"] = f"{w}x{h} · {good}/{len(shards)} rows · recoverable: {'yes' if ok else 'no'}"
-                    entry["gr_short"] = f"{good}/{len(shards)} {'OK' if ok else 'FAIL'}"
-                    entry["gr_ok"] = ok
+                    if w == 64 and rows and all(r in (b"\\x00" * 64, b"\\xa0" * 64, b"\\xff" * 64) for r in rows):
+                        entry["gr_summary"] = f"{w}x{h} heat-strip (white=data, gray=parity, black=lost)"
+                        entry["gr_short"] = "heat-strip"
+                        entry["gr_ok"] = "map"
+                    else:
+                        k, m, slen, shards = glassraid.unframe_rows(rows)
+                        good = sum(s is not None for s in shards)
+                        ok = (good >= k and 32 < slen <= glassraid.MAX_PACKED_BYTES + 32)
+                        entry["gr_summary"] = f"{w}x{h} · {good}/{len(shards)} rows · recoverable: {'yes' if ok else 'no'}"
+                        entry["gr_short"] = f"{good}/{len(shards)} {'OK' if ok else 'FAIL'}"
+                        entry["gr_ok"] = ok
                 except Exception as exc:
                     entry["gr_summary"] = f"unreadable: {exc}"
                     entry["gr_short"] = "broken"
