@@ -79,7 +79,7 @@
 
     <!-- LEFT (5 cols on lg): Warm Paper Editorial & Command Guidebook -->
     <div class="lg:col-span-5 bg-surface text-on-surface flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-outline-variant lg:h-screen lg:sticky lg:top-0 lg:overflow-y-auto">
-      <header class="px-page-margin py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm flex-wrap">
+      <header id="tour-header" class="px-page-margin py-gutter-md border-b border-outline-variant flex items-center justify-between gap-gutter-sm flex-wrap">
         <div class="flex items-center gap-gutter-md flex-wrap">
           <div class="flex items-center gap-gutter-sm">
             <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">terminal</span>
@@ -92,6 +92,9 @@
           </div>
         </div>
         <div class="flex items-center gap-gutter-sm">
+          <button id="tour-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-surface-container text-primary border border-outline-variant font-label text-label-sm hover:border-primary" title="Replay interactive tour">
+            <span class="material-symbols-outlined text-[14px] mr-1" aria-hidden="true">help</span>Tour
+          </button>
           <label class="px-gutter-md py-gutter-xs rounded-sm bg-surface-container text-on-surface border border-outline-variant font-label text-label-sm hover:bg-surface-container-high cursor-pointer" title="Upload local files into ~/workspace/uploads">
             <span class="material-symbols-outlined text-[14px] mr-1" aria-hidden="true">upload_file</span>Upload
             <input id="upload-input" type="file" multiple hidden />
@@ -129,7 +132,7 @@
 
         <!-- Command Guidebook -->
         <section class="flex flex-col gap-gutter-md">
-          <div class="flex flex-col gap-gutter-sm">
+          <div id="guidebook-section" class="flex flex-col gap-gutter-sm">
             <div class="flex items-center justify-between gap-2">
               <h2 class="font-title text-title-md text-on-surface">Command guidebook</h2>
               <span class="font-label text-label-sm text-outline">Insert into: <strong id="guide-target" class="text-primary">Linux · bash</strong> (press Enter to run)</span>
@@ -181,7 +184,7 @@
           </div>
 
           <!-- Flags & Attacks -->
-          <div class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
+          <div id="attacks-section" class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-outline-variant">
             <div class="flex items-center justify-between">
               <h2 class="font-title text-title-md text-on-surface">Flags &amp; raw-byte attacks</h2>
               <span class="font-label text-label-sm text-outline">77-row ceiling</span>
@@ -218,7 +221,7 @@
       <!-- Top Tab & Layout Bar -->
       <div class="px-gutter-md py-gutter-sm border-b border-dark-outline bg-dark-container flex flex-wrap items-center justify-between gap-gutter-sm shrink-0">
         <div class="flex items-center gap-2">
-          <div role="tablist" aria-label="Inspector view" class="inline-flex items-center gap-1 p-0.5 rounded-sm bg-dark-surface border border-dark-outline">
+          <div id="inspector-tabs" role="tablist" aria-label="Inspector view" class="inline-flex items-center gap-1 p-0.5 rounded-sm bg-dark-surface border border-dark-outline">
             <button role="tab" id="tab-terminal" aria-selected="true" aria-controls="panel-terminal" tabindex="0" class="view-tab px-3 py-1 rounded-sm bg-dark-container-high text-primary-dark font-label text-label-sm">
               Dual Terminals
             </button>
@@ -360,6 +363,38 @@
         <span class="font-label text-label-sm text-dark-muted">Tab complete · Ctrl+C / Ctrl+L / Ctrl+U / Ctrl+W · Arrow history</span>
       </footer>
     </section>
+  </div>
+
+  <!-- Game-style Spotlight Tutorial Overlay -->
+  <div id="tour-overlay" hidden class="fixed inset-0 z-50" aria-modal="true" role="dialog" aria-labelledby="tour-title">
+    <!-- Click-blocker scrim (visual dim comes from spotlight box-shadow) -->
+    <div id="tour-blocker" class="fixed inset-0 bg-transparent"></div>
+    <!-- Smooth sliding spotlight cutout -->
+    <div id="tour-spotlight" class="fixed pointer-events-none rounded-lg border-2 border-primary-dark" style="box-shadow: 0 0 0 9999px rgba(8, 9, 12, 0.72), 0 0 24px rgba(52, 211, 153, 0.35); transition: top 0.24s cubic-bezier(.22,1,.36,1), left 0.24s cubic-bezier(.22,1,.36,1), width 0.24s cubic-bezier(.22,1,.36,1), height 0.24s cubic-bezier(.22,1,.36,1);"></div>
+    <!-- Floating tooltip card -->
+    <div id="tour-card" class="fixed w-[340px] max-w-[calc(100vw-24px)] rounded-lg bg-surface text-on-surface border border-outline-variant p-4 shadow-2xl" style="transition: top 0.24s cubic-bezier(.22,1,.36,1), left 0.24s cubic-bezier(.22,1,.36,1);">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <span id="tour-step-badge" class="px-2 py-0.5 rounded-full bg-surface-container-high font-code text-code-sm text-primary font-medium tabular-nums">1 / 7</span>
+        <button id="tour-skip" type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-outline hover:text-on-surface">
+          <span>Skip</span>
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <h3 id="tour-title" class="font-headline text-[19px] leading-snug text-on-surface mb-1.5"></h3>
+      <p id="tour-body" class="font-body text-[13px] leading-relaxed text-on-surface-variant mb-3.5"></p>
+      <div class="flex items-center justify-between gap-2">
+        <div id="tour-dots" class="flex items-center gap-1.5"></div>
+        <div class="flex items-center gap-1.5">
+          <button id="tour-prev" type="button" aria-label="Previous step" class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container border border-outline-variant text-on-surface hover:border-primary disabled:opacity-35 disabled:cursor-not-allowed">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          </button>
+          <button id="tour-next" type="button" class="inline-flex items-center gap-1 px-3 h-8 rounded-sm bg-primary text-on-primary font-label text-label-sm hover:opacity-90">
+            <span id="tour-next-label">Next</span>
+            <span id="tour-next-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.min.js"></script>
@@ -1462,7 +1497,7 @@ def gr_exec(sid, os_mode, line):
           executeLine(sessions[1], "dir", true);
 
           fitAll();
-          focusSession(0);
+          if (tourIdx < 0) focusSession(0);
         } catch (err) {
           statusDot.classList.remove("bg-secondary", "animate-pulse");
           statusDot.classList.add("bg-error");
@@ -1541,6 +1576,185 @@ def gr_exec(sid, os_mode, line):
       });
 
       uploadInput.addEventListener("change", function (e) { handleUploadFiles(e.target.files); });
+
+      // Interactive Game-Style Spotlight Tutorial
+      const TOUR_KEY = "glassraid_tour_seen_v1";
+      const tourOverlay = document.getElementById("tour-overlay");
+      const tourSpot = document.getElementById("tour-spotlight");
+      const tourCard = document.getElementById("tour-card");
+      const tourTitle = document.getElementById("tour-title");
+      const tourBody = document.getElementById("tour-body");
+      const tourBadge = document.getElementById("tour-step-badge");
+      const tourDots = document.getElementById("tour-dots");
+      const tourPrev = document.getElementById("tour-prev");
+      const tourNext = document.getElementById("tour-next");
+      const tourNextLabel = document.getElementById("tour-next-label");
+      const tourNextIcon = document.getElementById("tour-next-icon");
+      const tourSkip = document.getElementById("tour-skip");
+      const tourBtn = document.getElementById("tour-btn");
+
+      const TOUR_STEPS = [
+        {
+          sel: "#tour-header",
+          tab: null,
+          title: "Unmodified 300-line engine",
+          body: "Runs the exact glassraid.py (300/300 counted lines, stdlib only) locally inside WebAssembly. Use Upload to test your own files, Reset to restore sample/, or Tour to replay this guide.",
+        },
+        {
+          sel: "#guidebook-section",
+          tab: null,
+          title: "Command guidebook",
+          body: "Each card explains one GlassRAID command. Clicking a card types it straight into the active terminal without running it — tweak flags or hit Enter whenever you're ready.",
+        },
+        {
+          sel: "#attacks-section",
+          tab: null,
+          title: "Flags & raw-byte attacks",
+          body: "Test the exact 77-row ceiling: --percent 30.1 wipes 77 rows (recovers), while --percent 30.5 wipes 78 (fails cleanly). You can also insert truncation, IDAT bit-flip, 1-byte delete, or flip+crop commands.",
+        },
+        {
+          sel: "#terms-grid",
+          tab: "tab-terminal",
+          title: "Dual Linux & Windows terminals",
+          body: "Two real xterm.js terminals sharing one workspace filesystem. Pack a cartridge in Terminal 1 (Linux bash), then damage or recover it in Terminal 2 (Windows PowerShell syntax). Supports Tab completion, Arrow history, Ctrl+C/L/U/W, and python3 REPL.",
+        },
+        {
+          sel: "#layout-controls",
+          tab: "tab-terminal",
+          title: "Switch terminal layout",
+          body: "Keep Both stacked vertically, or maximize Linux or Windows for extra room.",
+        },
+        {
+          sel: "#output-section",
+          tab: "tab-terminal",
+          title: "Live Output & PNG plates",
+          body: "Every command updates this panel with its EXIT code, runtime in ms, stdout/stderr, and live pixelated PNG thumbnails (plate, broken, health heat-strip). Click any thumbnail to inspect it full-size.",
+        },
+        {
+          sel: "#inspector-tabs",
+          tab: "tab-terminal",
+          title: "Inspect plates & source",
+          body: "Switch to Plates & Files to view/download every file in ~/workspace (including broken-wrapper detection), or open glassraid.py to inspect the verbatim source powering this sandbox.",
+        },
+      ];
+
+      let tourIdx = -1;
+
+      function positionTour() {
+        if (tourIdx < 0) return;
+        const step = TOUR_STEPS[tourIdx];
+        const el = document.querySelector(step.sel);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const pad = 6;
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const sx = Math.max(4, r.left - pad);
+        const sy = Math.max(4, r.top - pad);
+        const sw = Math.min(vw - sx - 4, r.width + pad * 2);
+        const sh = Math.min(vh - sy - 4, r.height + pad * 2);
+
+        tourSpot.style.left = sx + "px";
+        tourSpot.style.top = sy + "px";
+        tourSpot.style.width = Math.max(24, sw) + "px";
+        tourSpot.style.height = Math.max(24, sh) + "px";
+
+        const cw = Math.min(340, vw - 24);
+        const ch = tourCard.offsetHeight || 190;
+        let cx = sx;
+        let cy = sy + sh + 14;
+
+        if (cy + ch + 12 > vh) {
+          if (sy - ch - 14 >= 12) {
+            cy = sy - ch - 14;
+          } else if (sx + sw + cw + 20 <= vw) {
+            cx = sx + sw + 14;
+            cy = Math.max(12, Math.min(vh - ch - 12, sy));
+          } else if (sx - cw - 14 >= 12) {
+            cx = sx - cw - 14;
+            cy = Math.max(12, Math.min(vh - ch - 12, sy));
+          } else {
+            cy = Math.max(12, vh - ch - 14);
+          }
+        }
+        cx = Math.max(12, Math.min(vw - cw - 12, cx));
+        tourCard.style.left = cx + "px";
+        tourCard.style.top = cy + "px";
+      }
+
+      function renderTourStep() {
+        const step = TOUR_STEPS[tourIdx];
+        if (step.tab) switchTab(step.tab);
+        tourBadge.textContent = (tourIdx + 1) + " / " + TOUR_STEPS.length;
+        tourTitle.textContent = step.title;
+        tourBody.textContent = step.body;
+        tourPrev.disabled = tourIdx === 0;
+        const isLast = tourIdx === TOUR_STEPS.length - 1;
+        tourNextLabel.textContent = isLast ? "Done" : "Next";
+        tourNextIcon.textContent = isLast ? "check" : "arrow_forward";
+
+        tourDots.textContent = "";
+        TOUR_STEPS.forEach(function (_, i) {
+          const d = document.createElement("button");
+          d.type = "button";
+          d.setAttribute("aria-label", "Go to step " + (i + 1));
+          d.className = "h-1.5 rounded-full transition-all " + (i === tourIdx ? "w-4 bg-primary" : "w-1.5 bg-outline-variant hover:bg-outline");
+          d.addEventListener("click", function () { tourIdx = i; renderTourStep(); });
+          tourDots.appendChild(d);
+        });
+
+        const el = document.querySelector(step.sel);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        positionTour();
+        setTimeout(positionTour, 260);
+      }
+
+      function startTour(idx) {
+        if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        tourIdx = typeof idx === "number" ? idx : 0;
+        tourOverlay.hidden = false;
+        renderTourStep();
+      }
+
+      function endTour() {
+        tourIdx = -1;
+        tourOverlay.hidden = true;
+        try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {}
+        if (ready) sessions[activeIdx].ui.term.focus();
+      }
+
+      tourPrev.addEventListener("click", function () { if (tourIdx > 0) { tourIdx--; renderTourStep(); } });
+      tourNext.addEventListener("click", function () {
+        if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); }
+        else { endTour(); }
+      });
+      tourSkip.addEventListener("click", endTour);
+      tourBtn.addEventListener("click", function () { startTour(0); });
+      document.getElementById("tour-blocker").addEventListener("click", function () {
+        if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); }
+        else { endTour(); }
+      });
+      window.addEventListener("resize", positionTour);
+      window.addEventListener("scroll", positionTour, true);
+      window.addEventListener("keydown", function (e) {
+        if (tourIdx < 0) return;
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); endTour(); }
+        else if (e.key === "ArrowRight" || e.key === "Enter") {
+          e.preventDefault(); e.stopPropagation();
+          if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); }
+          else { endTour(); }
+        } else if (e.key === "ArrowLeft" && tourIdx > 0) {
+          e.preventDefault(); e.stopPropagation();
+          tourIdx--; renderTourStep();
+        }
+      }, true);
+
+      try {
+        if (!localStorage.getItem(TOUR_KEY)) {
+          setTimeout(function () { startTour(0); }, 700);
+        }
+      } catch (e) {}
+
       boot();
     })();
   </script>
