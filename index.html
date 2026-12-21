@@ -1578,7 +1578,6 @@ def gr_exec(sid, os_mode, line):
       uploadInput.addEventListener("change", function (e) { handleUploadFiles(e.target.files); });
 
       // Interactive Game-Style Spotlight Tutorial
-      const TOUR_KEY = "glassraid_tour_seen_v1";
       const tourOverlay = document.getElementById("tour-overlay");
       const tourSpot = document.getElementById("tour-spotlight");
       const tourCard = document.getElementById("tour-card");
@@ -1773,7 +1772,6 @@ def gr_exec(sid, os_mode, line):
         if (tourTrackRaf) { cancelAnimationFrame(tourTrackRaf); tourTrackRaf = 0; }
         tourIdx = -1;
         tourOverlay.hidden = true;
-        try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {}
         if (ready) sessions[activeIdx].ui.term.focus();
       }
 
@@ -1816,11 +1814,7 @@ def gr_exec(sid, os_mode, line):
         }
       }, true);
 
-      try {
-        if (!localStorage.getItem(TOUR_KEY)) {
-          setTimeout(function () { startTour(0); }, 700);
-        }
-      } catch (e) {}
+      setTimeout(function () { startTour(0); }, 600);
 
       boot();
     })();
