@@ -1491,14 +1491,13 @@ def gr_exec(sid, os_mode, line):
           statusDot.classList.add("bg-primary");
           statusLabel.textContent = "Ready";
 
-          sessions[0].ui.term.writeln("\x1b[32mReady.\x1b[0m Shared workspace initialized with glassraid.py & sample/");
+          sessions[0].ui.term.writeln("\x1b[32mReady.\x1b[0m Workspace initialized with glassraid.py and sample/");
           writePrompt(sessions[0]);
-          executeLine(sessions[0], "python3 glassraid.py pack sample plate && python3 glassraid.py info plate.png health.png", true);
 
-          sessions[1].ui.term.writeln("\x1b[32mReady.\x1b[0m Try damaging or unpacking plate.png created in Terminal 1:");
+          sessions[1].ui.term.writeln("\x1b[32mReady.\x1b[0m Shared workspace initialized (Windows CLI syntax).");
           writePrompt(sessions[1]);
-          executeLine(sessions[1], "dir", true);
 
+          refreshWorkspaceViews();
           fitAll();
           if (tourIdx < 0) focusSession(0);
         } catch (err) {
@@ -1571,10 +1570,11 @@ def gr_exec(sid, os_mode, line):
           s.ui.term.clear();
         });
         switchTab("tab-terminal");
+        sessions[0].ui.term.writeln("\x1b[32mReset.\x1b[0m Workspace restored with glassraid.py and sample/");
         writePrompt(sessions[0]);
-        executeLine(sessions[0], "python3 glassraid.py pack sample plate && python3 glassraid.py info plate.png health.png", true);
+        sessions[1].ui.term.writeln("\x1b[32mReset.\x1b[0m Shared workspace restored.");
         writePrompt(sessions[1]);
-        executeLine(sessions[1], "dir", true);
+        refreshWorkspaceViews();
         focusSession(0);
       });
 
