@@ -370,9 +370,9 @@
     <!-- Click-blocker scrim (visual dim comes from spotlight box-shadow) -->
     <div id="tour-blocker" class="fixed inset-0 bg-transparent"></div>
     <!-- Smooth sliding spotlight cutout -->
-    <div id="tour-spotlight" class="fixed pointer-events-none rounded-lg border-2 border-primary-dark" style="box-shadow: 0 0 0 9999px rgba(8, 9, 12, 0.72), 0 0 24px rgba(52, 211, 153, 0.35); transition: top 0.24s cubic-bezier(.22,1,.36,1), left 0.24s cubic-bezier(.22,1,.36,1), width 0.24s cubic-bezier(.22,1,.36,1), height 0.24s cubic-bezier(.22,1,.36,1);"></div>
+    <div id="tour-spotlight" class="fixed pointer-events-none rounded-lg border-2 border-primary-dark" style="box-shadow: 0 0 0 9999px rgba(8, 9, 12, 0.72), 0 0 24px rgba(52, 211, 153, 0.35); transition: top 0.12s ease-out, left 0.12s ease-out, width 0.12s ease-out, height 0.12s ease-out;"></div>
     <!-- Floating tooltip card -->
-    <div id="tour-card" class="fixed w-[340px] max-w-[calc(100vw-24px)] rounded-lg bg-surface text-on-surface border border-outline-variant p-4 shadow-2xl" style="transition: top 0.24s cubic-bezier(.22,1,.36,1), left 0.24s cubic-bezier(.22,1,.36,1);">
+    <div id="tour-card" class="fixed w-[340px] max-w-[calc(100vw-24px)] rounded-lg bg-surface text-on-surface border border-outline-variant p-4 shadow-2xl" style="transition: top 0.12s ease-out, left 0.12s ease-out;">
       <div class="flex items-center justify-between gap-2 mb-2">
         <span id="tour-step-badge" class="px-2 py-0.5 rounded-full bg-surface-container-high font-code text-code-sm text-primary font-medium tabular-nums">1 / 7</span>
         <button id="tour-skip" type="button" class="inline-flex items-center gap-1 font-label text-label-sm text-outline hover:text-on-surface">
@@ -1639,6 +1639,49 @@ def gr_exec(sid, os_mode, line):
       ];
 
       let tourIdx = -1;
+      let tourTrackRaf = 0;
+
+      function getScrollParent(el) {
+        let node = el ? el.parentElement : null;
+        while (node && node !== document.body && node !== document.documentElement) {
+          const st = window.getComputedStyle(node);
+          const oy = st.overflowY;
+          if ((oy === "auto" || oy === "scroll") && node.scrollHeight > node.clientHeight + 2) {
+            return node;
+          }
+          node = node.parentElement;
+        }
+        return window;
+      }
+
+      function scrollToTarget(el) {
+        if (!el) return;
+        const scroller = getScrollParent(el);
+        const r = el.getBoundingClientRect();
+        if (scroller === window) {
+          const targetY = window.scrollY + r.top - Math.max(24, (window.innerHeight - r.height) / 2);
+          window.scrollTo({ top: Math.max(0, targetY), behavior: "smooth" });
+        } else {
+          const sr = scroller.getBoundingClientRect();
+          const delta = (r.top - sr.top) - Math.max(18, (sr.height - r.height) / 2);
+          scroller.scrollTo({ top: Math.max(0, scroller.scrollTop + delta), behavior: "smooth" });
+        }
+      }
+
+      function trackTourFor(ms) {
+        if (tourTrackRaf) cancelAnimationFrame(tourTrackRaf);
+        const start = performance.now();
+        function tick() {
+          if (tourIdx < 0) return;
+          positionTour();
+          if (performance.now() - start < ms) {
+            tourTrackRaf = requestAnimationFrame(tick);
+          } else {
+            tourTrackRaf = 0;
+          }
+        }
+        tourTrackRaf = requestAnimationFrame(tick);
+      }
 
       function positionTour() {
         if (tourIdx < 0) return;
@@ -1678,6 +1721,7 @@ def gr_exec(sid, os_mode, line):
           }
         }
         cx = Math.max(12, Math.min(vw - cw - 12, cx));
+        cy = Math.max(12, Math.min(vh - ch - 12, cy));
         tourCard.style.left = cx + "px";
         tourCard.style.top = cy + "px";
       }
@@ -1704,9 +1748,18 @@ def gr_exec(sid, os_mode, line):
         });
 
         const el = document.querySelector(step.sel);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        positionTour();
-        setTimeout(positionTour, 260);
+        if (el) {
+          // Scroll outer window too on mobile/split layouts, then center inside any sticky inner pane
+          const scroller = getScrollParent(el);
+          if (scroller !== window) {
+            const winR = scroller.getBoundingClientRect();
+            if (winR.top < 0 || winR.bottom > window.innerHeight) {
+              scroller.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          }
+          scrollToTarget(el);
+        }
+        trackTourFor(850);
       }
 
       function startTour(idx) {
@@ -1717,6 +1770,7 @@ def gr_exec(sid, os_mode, line):
       }
 
       function endTour() {
+        if (tourTrackRaf) { cancelAnimationFrame(tourTrackRaf); tourTrackRaf = 0; }
         tourIdx = -1;
         tourOverlay.hidden = true;
         try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) {}
@@ -1734,6 +1788,19 @@ def gr_exec(sid, os_mode, line):
         if (tourIdx < TOUR_STEPS.length - 1) { tourIdx++; renderTourStep(); }
         else { endTour(); }
       });
+      // Let users freely scroll the target container or page even while the scrim is visible
+      tourOverlay.addEventListener("wheel", function (e) {
+        if (tourIdx < 0) return;
+        const el = document.querySelector(TOUR_STEPS[tourIdx].sel);
+        const scroller = getScrollParent(el);
+        if (scroller === window) {
+          window.scrollBy(e.deltaX, e.deltaY);
+        } else {
+          scroller.scrollTop += e.deltaY;
+          scroller.scrollLeft += e.deltaX;
+        }
+        positionTour();
+      }, { passive: true });
       window.addEventListener("resize", positionTour);
       window.addEventListener("scroll", positionTour, true);
       window.addEventListener("keydown", function (e) {
